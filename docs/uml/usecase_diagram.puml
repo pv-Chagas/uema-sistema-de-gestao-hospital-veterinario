@@ -1,0 +1,149 @@
+@startuml Plataforma de Gestão Hospitalar Veterinária - HVU/UEMA
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam nodesep 35
+skinparam ranksep 30
+
+
+skinparam usecase {
+    BackgroundColor #FFFFFF
+    BorderColor #000000
+}
+
+actor "Recepcionista" as REP
+actor "Técnico" as TEC
+actor "Médico-\nveterinário" as MED
+actor "Tutor" as Tutor
+actor "Direção\ndo HVU" as Direcao
+actor "Professor /\nEstudante" as ProfEst
+actor "Administrador\n(TI)" as ADM
+
+' -------------------------------------------
+' SISTEMA DO HVU
+' -------------------------------------------
+
+rectangle "Plataforma de Gestão Hospitalar Veterinária - HVU/UEMA" {
+
+    usecase "UC00 Autenticar-se" as UC00
+
+    usecase "UC01 Manter tutores\ne animais" as UC01
+    usecase "UC02 Agendar consulta" as UC02
+    usecase "UC03 Registrar chegada" as UC03
+    usecase "UC04 Realizar triagem" as UC04
+
+    usecase "UC05 Organizar fila\nde atendimento" as UC05
+    usecase "UC06 Registrar vacinação\ne testes rápidos" as UC06
+    usecase "UC07 Realizar consulta" as UC07
+    usecase "UC08 Solicitar e\nregistrar exames" as UC08
+
+    usecase "UC09 Registrar\nprocedimento" as UC09
+    usecase "UC10 Gerenciar\ninternação" as UC10
+    usecase "UC11 Consultar\nhistórico clínico" as UC11
+    usecase "UC12 Acompanhar\nanimal no portal" as UC12
+    
+    usecase "UC13 Gerenciar escalas\nprofissionais" as UC13
+    usecase "UC14 Emitir relatórios\ne indicadores" as UC14
+    usecase "UC15 Exportar dados\nanonimizados" as UC15
+    usecase "UC16 Gerenciar\nusuários e perfis" as UC16
+
+    note as N_UC00
+        <i>Todos os casos de uso incluem UC00 (exceto o próprio)</i>
+    end note
+
+    ' -------------------------------------------
+    ' RELACIONAMENTOS ENTRE CASOS DE USO
+    ' -------------------------------------------
+
+    UC03 .down.> UC04 : <<include>>
+    UC04 .right.> UC05 : <<include>>
+    UC07 .down.> UC11 : <<include>>
+
+    UC08 ..> UC07 : <<extend>>
+    UC09 .left.> UC07 : <<extend>>
+    UC07 <.. UC10 : <<extend>>
+
+    ' -------------------------------------------
+    ' ALINHAMENTO INTERNO EM GRADE (3 COLUNAS)
+    ' -------------------------------------------
+
+    ' Empilhamento vertical da Coluna 1
+    UC01 -[hidden]down- UC02
+    UC02 -[hidden]down- UC03
+    UC03 -[hidden]down- UC04
+    UC11 -[hidden]down- UC00
+
+    ' Empilhamento vertical da Coluna 2
+    UC05 -[hidden]down- UC06
+    UC06 -[hidden]down- UC08
+    UC08 -[hidden]down- UC09
+    UC09 -[hidden]down- UC10
+
+    ' Empilhamento vertical da Coluna 3
+    UC12 -[hidden]down- UC13
+    UC13 -[hidden]down- UC14
+    UC14 -[hidden]down- UC15
+    UC15 -[hidden]down- UC16
+
+    ' Separação horizontal entre as 3 colunas
+    UC01 -[hidden]right- UC12
+    UC05 -[hidden]right- UC14
+    UC09 -[hidden]right- UC15
+    UC00 -[hidden]right- UC16
+
+    ' Posicionamento da nota na base do sistema
+    UC00 -[hidden]down- N_UC00
+    UC16 -[hidden]down- N_UC00
+}
+
+' -------------------------------------------
+' ASSOCIAÇÕES DOS ATORES
+' -------------------------------------------
+
+' Recepcionista
+REP -right- UC01
+REP -right- UC02
+REP -right- UC03
+
+
+' Técnico
+TEC -right- UC04
+TEC -right- UC06
+
+
+' Médico
+MED -right- UC04
+MED -right- UC06
+MED -right- UC07
+MED -right- UC11
+
+
+' Tutor
+UC12 -right- Tutor
+
+
+' Direção do HVU
+UC13 -right- Direcao
+UC14 -right- Direcao
+UC15 -right- Direcao
+
+
+' Professor / Estudante
+UC15 -right- ProfEst
+UC11 -right- ProfEst
+
+
+' Administrador (TI)
+UC16 -right- ADM
+
+
+' Ordenação vertical dos atores nas laterais
+REP -[hidden]down- TEC
+TEC -[hidden]down- MED
+
+Tutor -[hidden]down- Direcao
+Direcao -[hidden]down- ProfEst
+ProfEst -[hidden]down- ADM
+
+@enduml

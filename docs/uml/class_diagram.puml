@@ -1,0 +1,200 @@
+@startuml Diagrama de Classes
+
+class Tutor {
+    - id: int
+    - nome: str
+    - cpf: str
+    - telefone: str
+    - endereco: str
+    - consentimentoLGPD: bool
+    - dataConsentimento: Datetime
+}
+
+class Animal {
+    - id: int
+    - nome: str
+    - especie: str
+    - raca: str
+    - sexo: str
+    - dataNascimento: Date
+    - peso: decimal
+    - castrado: bool
+    + historicoClinico(): list
+}
+
+class Usuario {
+    - id: int
+    - nome: str
+    - email: str
+    - senhaHash: str
+    - perfil: Perfil
+    - ativo: bool
+    + autenticar(): bool
+}
+
+class TesteRapido {
+    - id: int
+    - tipo: str
+    - resultado: str
+    - dataHora: Datetime
+}
+
+class Agendamento {
+    - id: int
+    - dataHora: Datetime
+    - turno: Turno
+    - status: str
+}
+
+class Vacinacao {
+    - id: int
+    - vacina: str
+    - lote: str
+    - dataAplicacao: Date
+    - proximaDose: Date [0..1]
+}
+
+class Profissional {
+    - matricula: str
+    - cargo: str
+    - crmv: str [0..1]
+}
+
+class RegistroAuditoria {
+    - id: int
+    - dataHora: Datetime
+    - acao: str
+    - entidade: str
+    - ip: str
+}
+
+class Atendimento {
+    - id: int
+    - dataHoraChegada: Datetime
+    - turno: Turno
+    - status: StatusAtendimento
+    + calcularPrioridade(): int
+}
+
+class Escala {
+  - id: int
+  - data: Date
+  - turno: Turno
+  - tipo: str
+}
+
+class Consulta {
+  - id: int
+  - dataHora: Datetime
+  - anamnese: text
+  - exameFisico: text
+  - diagnostico: text
+  - conduta: text
+}
+
+class Triagem {
+  - id: int
+  - dataHora: Datetime
+  - gravidade: Gravidade
+  - queixaPrincipal: str
+  - temperatura: decimal
+  - freqCardiaca: int
+  - freqRespiratoria: int
+}
+
+enum StatusAtendimento {
+  AGUARDANDO_TRIAGEM
+  NA_FILA
+  EM_ATENDIMENTO
+  INTERNADO
+  FINALIZADO
+}
+
+class Internacao {
+  - id: int
+  - dataEntrada: Datetime
+  - dataAlta: Datetime [0..1]
+  - leito: str
+  - motivo: text
+  + darAlta(): void
+}
+
+class Procedimento {
+  - id: int
+  - tipo: str
+  - descricao: text
+  - dataHora: Datetime
+  - visivelTutor: bool
+}
+
+class Exame {
+  - id: int
+  - tipo: str
+  - dataSolicitacao: Datetime
+  - resultado: text
+  - arquivo: file
+  - visivelTutor: bool
+}
+
+enum Gravidade {
+  EMERGENCIA
+  URGENTE
+  POUCO_URGENTE
+  NAO_URGENTE
+}
+
+class EvolucaoInternacao {
+  - id: int
+  - dataHora: Datetime
+  - descricao: text
+  - visivelTutor: bool
+}
+
+
+' Relações da Classe Tutor
+Tutor "1" -- "1..*" Animal : é responsável por
+Tutor "1" -- "0..1" Usuario : acessa portal
+
+
+' Relações da Classe Animal
+Animal "1" -- "0..*" Vacinacao
+Animal "1" -- "0..*" Agendamento
+Animal "1" -- "0..*" Atendimento
+Animal "1" -- "0..*" TesteRapido
+
+
+' Relações da Classe Usuário
+Usuario "1" -- "0..*" RegistroAuditoria : gera
+Usuario "1" <|-- "0..*" Profissional
+
+
+' Relações da Classe Agendamento
+Agendamento "0..1" -- "0..1" Atendimento : origina
+
+
+' Relações da Classe Profissional
+Profissional "1" -- "0..*" Escala
+Profissional "1" -- "0..*" Consulta : realiza
+Profissional "1" -- "0..*" Triagem : realiza
+
+
+' Relações da Classe Atendimento
+Atendimento "1" *-- "0..1" Consulta
+Atendimento "1" *-- "0..1" Triagem
+Atendimento ..> StatusAtendimento
+Atendimento "1" -- "0..1" Internacao
+
+
+' Relações da Classe Consulta
+Consulta "1" -- "0..*" Procedimento
+Consulta "1" -- "0..*" Exame : solicita
+
+
+' Relações da Classe Triagem
+Triagem ..> Gravidade
+
+
+' Relações da Classe Internacao
+Internacao "1" *-- "0..*" EvolucaoInternacao
+
+@enduml
