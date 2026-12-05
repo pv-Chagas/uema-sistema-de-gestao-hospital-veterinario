@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'contas',
+
 ]
 
 MIDDLEWARE = [
@@ -102,9 +104,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+# RNF16 – interface em português do Brasil e horário local (UTC−3)
+LANGUAGE_CODE = 'pt-br'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Fortaleza'
 
 USE_I18N = True
 
@@ -125,3 +128,12 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Sessão
+# RNF07 – encerrar a sessão após 30 minutos de inatividade
+SESSION_COOKIE_AGE = 1800          # 30 minutos, em segundos
+SESSION_SAVE_EVERY_REQUEST = True  # cada ação do usuário reinicia a contagem
+
+# Usuário personalizado (classe Usuario do diagrama de classes)
+AUTH_USER_MODEL = 'contas.Usuario'

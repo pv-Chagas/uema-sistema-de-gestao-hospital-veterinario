@@ -5,6 +5,7 @@ class Tutor {
     - nome: str
     - cpf: str
     - telefone: str
+    - email: str
     - endereco: str
     - consentimentoLGPD: bool
     - dataConsentimento: Datetime
@@ -97,9 +98,11 @@ class Triagem {
   - dataHora: Datetime
   - gravidade: Gravidade
   - queixaPrincipal: str
+  - peso: decimal
   - temperatura: decimal
   - freqCardiaca: int
   - freqRespiratoria: int
+  - motivoReclassificacao: text [0..1]
 }
 
 enum StatusAtendimento {
@@ -143,6 +146,22 @@ enum Gravidade {
   NAO_URGENTE
 }
 
+enum Perfil {
+  RECEPCAO
+  TECNICO
+  VETERINARIO
+  PROFESSOR
+  ESTUDANTE
+  DIRECAO
+  ADMINISTRADOR
+  TUTOR
+}
+
+enum Turno {
+  MANHA
+  TARDE
+}
+
 class EvolucaoInternacao {
   - id: int
   - dataHora: Datetime
@@ -165,24 +184,33 @@ Animal "1" -- "0..*" TesteRapido
 
 ' Relações da Classe Usuário
 Usuario "1" -- "0..*" RegistroAuditoria : gera
-Usuario "1" <|-- "0..*" Profissional
+Usuario <|-- Profissional
+Usuario ..> Perfil
 
 
 ' Relações da Classe Agendamento
 Agendamento "0..1" -- "0..1" Atendimento : origina
+Agendamento ..> Turno
 
 
 ' Relações da Classe Profissional
 Profissional "1" -- "0..*" Escala
 Profissional "1" -- "0..*" Consulta : realiza
 Profissional "1" -- "0..*" Triagem : realiza
+Profissional "1" -- "0..*" Agendamento : atende
+Profissional "1" -- "0..*" EvolucaoInternacao : registra
 
 
 ' Relações da Classe Atendimento
 Atendimento "1" *-- "0..1" Consulta
 Atendimento "1" *-- "0..1" Triagem
 Atendimento ..> StatusAtendimento
+Atendimento ..> Turno
 Atendimento "1" -- "0..1" Internacao
+
+
+' Relações da Classe Escala
+Escala ..> Turno
 
 
 ' Relações da Classe Consulta
