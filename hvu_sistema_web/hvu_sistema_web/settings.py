@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'contas',
+
 ]
 
 MIDDLEWARE = [
@@ -132,3 +134,6 @@ MAILERS = {
 # RNF07 – encerrar a sessão após 30 minutos de inatividade
 SESSION_COOKIE_AGE = 1800          # 30 minutos, em segundos
 SESSION_SAVE_EVERY_REQUEST = True  # cada ação do usuário reinicia a contagem
+
+# Usuário personalizado (classe Usuario do diagrama de classes)
+AUTH_USER_MODEL = 'contas.Usuario'
