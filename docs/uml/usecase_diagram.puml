@@ -1,4 +1,4 @@
-@startuml Plataforma de Gestão Hospitalar Veterinária - HVU/UEMA
+@startuml usecase_diagram
 
 skinparam shadowing false
 skinparam defaultFontName Arial
