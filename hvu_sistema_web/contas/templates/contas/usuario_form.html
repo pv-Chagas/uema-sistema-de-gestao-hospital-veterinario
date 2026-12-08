@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{% if usuario_exibido %}Editar usuário{% else %}Novo usuário{% endif %}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% if usuario_exibido %}{% url 'contas:usuario_detalhe' usuario_exibido.pk %}{% else %}{% url 'contas:usuarios' %}{% endif %}">← Voltar</a></p>
+  <h1>{% if usuario_exibido %}Editar {{ usuario_exibido.nome_exibicao }}{% else %}Novo usuário{% endif %}</h1>
+  <p class="subtitulo">Campos com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.</p>
+
+  <form method="post" class="formulario formulario--largo" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+
+    <fieldset>
+      <legend>Dados de acesso</legend>
+      <div class="grade">
+        {% include 'core/_campo.html' with campo=form.first_name %}
+        {% include 'core/_campo.html' with campo=form.last_name %}
+        {% include 'core/_campo.html' with campo=form.email %}
+        {% include 'core/_campo.html' with campo=form.perfil %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dados profissionais</legend>
+      <div class="grade">
+        {% include 'core/_campo.html' with campo=form.matricula %}
+        {% include 'core/_campo.html' with campo=form.cargo %}
+        {% include 'core/_campo.html' with campo=form.crmv %}
+      </div>
+    </fieldset>
+
+    {% if form.password1 %}
+      <fieldset>
+        <legend>Senha inicial</legend>
+        <div class="grade">
+          {% include 'core/_campo.html' with campo=form.password1 %}
+          {% include 'core/_campo.html' with campo=form.password2 %}
+        </div>
+      </fieldset>
+    {% endif %}
+
+    <div class="acoes">
+      <button type="submit" class="botao">Salvar</button>
+    </div>
+  </form>
+{% endblock %}

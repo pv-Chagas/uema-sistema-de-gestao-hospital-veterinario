@@ -29,6 +29,18 @@ class ItemMenu:
 ITENS_MENU = (
     ItemMenu('Início', 'core:inicio'),
     ItemMenu(
+        'Usuários',
+        'contas:usuarios',
+        perfis=(Perfil.ADMINISTRADOR,),
+        descricao='Cadastrar, editar e desativar usuários e atribuir perfis.',
+    ),
+    ItemMenu(
+        'Auditoria',
+        'auditoria:lista',
+        perfis=(Perfil.ADMINISTRADOR,),
+        descricao='Registro de acessos e alterações em dados pessoais e clínicos.',
+    ),
+    ItemMenu(
         'Administração',
         'admin:index',
         perfis=(Perfil.ADMINISTRADOR,),

@@ -91,7 +91,7 @@ class MenuTests(TestCase):
 
     def test_administrador_staff_ve_administracao(self):
         admin = criar_usuario(Perfil.ADMINISTRADOR, is_staff=True)
-        self.assertIn('Administração', self.rotulos(admin))
+        self.assertEqual(self.rotulos(admin), ['Início', 'Usuários', 'Auditoria', 'Administração'])
 
     def test_administrador_sem_staff_nao_ve_administracao(self):
         self.assertNotIn('Administração', self.rotulos(criar_usuario(Perfil.ADMINISTRADOR)))

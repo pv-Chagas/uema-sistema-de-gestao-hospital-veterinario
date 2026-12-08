@@ -1,12 +1,20 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import TentativaLogin, Usuario
+from .models import Profissional, TentativaLogin, Usuario
+
+
+class ProfissionalInline(admin.StackedInline):
+    model = Profissional
+    can_delete = False
+    extra = 0
 
 
 @admin.register(Usuario)
 class UsuarioAdmin(UserAdmin):
     """Gerenciamento de usuários e perfis pelo admin (RF02)."""
+
+    inlines = [ProfissionalInline]
 
     ordering = ['email']
     list_display = ['email', 'first_name', 'last_name', 'perfil', 'is_active']

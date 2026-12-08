@@ -26,6 +26,7 @@
         </ul>
         <div class="menu__usuario">
           <span class="menu__nome">{{ user.get_full_name|default:user.email }}<small>{{ user.get_perfil_display }}</small></span>
+          <a class="menu__link-senha" href="{% url 'contas:minha_senha' %}">Alterar senha</a>
           <form method="post" action="{% url 'contas:logout' %}">
             {% csrf_token %}
             <button type="submit" class="botao botao--secundario">Sair</button>

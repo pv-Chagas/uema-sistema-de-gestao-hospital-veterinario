@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{{ usuario_exibido.nome_exibicao }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'contas:usuarios' %}">← Usuários</a></p>
+  <div class="cabecalho-pagina">
+    <h1>{{ usuario_exibido.nome_exibicao }}</h1>
+    {% if usuario_exibido.is_active %}<span class="selo selo--ok">Ativo</span>{% else %}<span class="selo selo--inativo">Inativo</span>{% endif %}
+  </div>
+
+  <dl class="dados">
+    <div><dt>E-mail</dt><dd>{{ usuario_exibido.email }}</dd></div>
+    <div><dt>Perfil</dt><dd>{{ usuario_exibido.get_perfil_display }}</dd></div>
+    {% with p=usuario_exibido.dados_profissionais %}
+      {% if p %}
+        <div><dt>Matrícula</dt><dd>{{ p.matricula }}</dd></div>
+        <div><dt>Cargo</dt><dd>{{ p.cargo }}</dd></div>
+        {% if p.crmv %}<div><dt>CRMV</dt><dd>{{ p.crmv }}</dd></div>{% endif %}
+      {% endif %}
+    {% endwith %}
+    <div><dt>Cadastrado em</dt><dd>{{ usuario_exibido.date_joined|date:"SHORT_DATETIME_FORMAT" }}</dd></div>
+    <div><dt>Último acesso</dt><dd>{{ usuario_exibido.last_login|date:"SHORT_DATETIME_FORMAT"|default:"Nunca" }}</dd></div>
+  </dl>
+
+  <div class="acoes">
+    <a class="botao" href="{% url 'contas:usuario_editar' usuario_exibido.pk %}">Editar</a>
+    <a class="botao botao--contorno" href="{% url 'contas:usuario_senha' usuario_exibido.pk %}">Redefinir senha</a>
+    {% if usuario_exibido.pk != user.pk %}
+      <form method="post" action="{% url 'contas:usuario_situacao' usuario_exibido.pk %}">
+        {% csrf_token %}
+        {% if usuario_exibido.is_active %}
+          <button type="submit" class="botao botao--perigo">Desativar</button>
+        {% else %}
+          <button type="submit" class="botao botao--contorno">Reativar</button>
+        {% endif %}
+      </form>
+    {% endif %}
+  </div>
+
+  <h2>Atividade recente</h2>
+  {% if historico %}
+    <ul class="linha-tempo">
+      {% for r in historico %}
+        <li><time datetime="{{ r.data_hora|date:'c' }}">{{ r.data_hora|date:"SHORT_DATETIME_FORMAT" }}</time> · {{ r.get_acao_display }} · {{ r.descricao }}{% if r.usuario_email %} <span class="texto-suave">(por {{ r.usuario_email }})</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">Nenhuma atividade registrada.</p>
+  {% endif %}
+{% endblock %}

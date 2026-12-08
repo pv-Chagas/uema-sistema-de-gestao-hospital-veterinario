@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Redefinir senha{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'contas:usuario_detalhe' usuario_exibido.pk %}">← Voltar</a></p>
+  <div class="painel-login">
+    <h1>Redefinir senha</h1>
+    <p class="subtitulo">{{ usuario_exibido.nome_exibicao }} · {{ usuario_exibido.email }}</p>
+    <form method="post" class="formulario" novalidate>
+      {% csrf_token %}
+      {% include 'core/_erros_formulario.html' %}
+      {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+      <button type="submit" class="botao botao--bloco">Salvar nova senha</button>
+    </form>
+  </div>
+{% endblock %}

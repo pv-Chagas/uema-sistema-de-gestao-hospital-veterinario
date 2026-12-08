@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Auditoria{% endblock %}
+
+{% block conteudo %}
+  <h1>Auditoria</h1>
+  <p class="subtitulo">Acessos e alterações em dados pessoais e clínicos. Os registros não podem ser alterados nem excluídos.</p>
+
+  <form method="get" class="filtros" role="search" aria-label="Filtrar registros de auditoria">
+    {% for campo in filtro %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="filtros__acoes">
+      <button type="submit" class="botao">Filtrar</button>
+      <a class="botao botao--contorno" href="{% url 'auditoria:lista' %}">Limpar</a>
+    </div>
+  </form>
+
+  {% if registros %}
+    <table class="tabela">
+      <caption class="sr-only">Registros de auditoria</caption>
+      <thead>
+        <tr><th scope="col">Data e hora</th><th scope="col">Usuário</th><th scope="col">Ação</th><th scope="col">Descrição</th><th scope="col">IP</th></tr>
+      </thead>
+      <tbody>
+        {% for r in registros %}
+          <tr>
+            <td data-rotulo="Data e hora"><time datetime="{{ r.data_hora|date:'c' }}">{{ r.data_hora|date:"d/m/Y H:i:s" }}</time></td>
+            <td data-rotulo="Usuário">{{ r.usuario_email|default:"—" }}</td>
+            <td data-rotulo="Ação">{{ r.get_acao_display }}</td>
+            <td data-rotulo="Descrição">
+              {{ r.descricao }}
+              {% if r.detalhes %}
+                <details><summary>Detalhes</summary><pre class="detalhes-json">{{ r.detalhes|pprint }}</pre></details>
+              {% endif %}
+            </td>
+            <td data-rotulo="IP">{{ r.ip|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% include 'core/_paginacao.html' %}
+  {% else %}
+    <p class="vazio">Nenhum registro encontrado.</p>
+  {% endif %}
+{% endblock %}
