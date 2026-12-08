@@ -1,5 +1,9 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.db import models
+from django.db import models, transaction
+from django.utils import timezone
 
 
 class Perfil(models.TextChoices):
@@ -61,3 +65,61 @@ class Usuario(AbstractUser):
 
     def __str__(self):
         return self.email
+
+
+class TentativaLogin(models.Model):
+    """Controle de tentativas de login inválidas por e-mail (RNF07).
+
+    Após ``LOGIN_MAX_TENTATIVAS`` falhas seguidas, o e-mail fica bloqueado por
+    ``LOGIN_BLOQUEIO_MINUTOS``. Um login bem-sucedido zera o contador.
+    """
+
+    email = models.CharField('e-mail', max_length=254, unique=True)
+    falhas = models.PositiveSmallIntegerField('falhas seguidas', default=0)
+    ultima_falha = models.DateTimeField('última falha', null=True, blank=True)
+    bloqueado_ate = models.DateTimeField('bloqueado até', null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'tentativa de login'
+        verbose_name_plural = 'tentativas de login'
+
+    def __str__(self):
+        return self.email
+
+    @staticmethod
+    def normalizar(email):
+        return (email or '').strip().lower()
+
+    @property
+    def bloqueado(self):
+        return self.bloqueado_ate is not None and self.bloqueado_ate > timezone.now()
+
+    @classmethod
+    def esta_bloqueado(cls, email):
+        tentativa = cls.objects.filter(email=cls.normalizar(email)).first()
+        return bool(tentativa and tentativa.bloqueado)
+
+    @classmethod
+    def registrar_falha(cls, email):
+        email = cls.normalizar(email)
+        if not email:
+            return None
+        agora = timezone.now()
+        with transaction.atomic():
+            tentativa, _ = cls.objects.select_for_update().get_or_create(email=email)
+            if tentativa.bloqueado:
+                return tentativa  # durante o bloqueio, novas falhas não prolongam o prazo
+            if tentativa.bloqueado_ate is not None:
+                # bloqueio anterior expirou: recomeça a contagem
+                tentativa.falhas = 0
+                tentativa.bloqueado_ate = None
+            tentativa.falhas += 1
+            tentativa.ultima_falha = agora
+            if tentativa.falhas >= settings.LOGIN_MAX_TENTATIVAS:
+                tentativa.bloqueado_ate = agora + timedelta(minutes=settings.LOGIN_BLOQUEIO_MINUTOS)
+            tentativa.save()
+        return tentativa
+
+    @classmethod
+    def limpar(cls, email):
+        cls.objects.filter(email=cls.normalizar(email)).delete()

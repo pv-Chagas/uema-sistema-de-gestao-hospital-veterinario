@@ -1,0 +1,24 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+  <h1>Olá, {{ user.first_name|default:user.email }}</h1>
+  <p class="subtitulo">Perfil: <strong>{{ user.get_perfil_display }}</strong> · {% now 'd/m/Y' %}</p>
+
+  <h2>Acesso rápido</h2>
+  {% if atalhos %}
+    <ul class="cartoes">
+      {% for item in atalhos %}
+        <li class="cartao">
+          <a href="{{ item.url }}">
+            <span class="cartao__titulo">{{ item.rotulo }}</span>
+            {% if item.descricao %}<span class="cartao__texto">{{ item.descricao }}</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">Nenhum módulo disponível para o seu perfil no momento.</p>
+  {% endif %}
+{% endblock %}

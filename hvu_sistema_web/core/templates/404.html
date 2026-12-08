@@ -1,0 +1,11 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Página não encontrada{% endblock %}
+
+{% block conteudo %}
+  <div class="aviso-pagina">
+    <h1>Página não encontrada</h1>
+    <p>O endereço acessado não existe ou foi removido.</p>
+    <p><a class="botao" href="{% url 'core:inicio' %}">Voltar ao início</a></p>
+  </div>
+{% endblock %}

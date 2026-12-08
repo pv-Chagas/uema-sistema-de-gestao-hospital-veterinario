@@ -1,0 +1,25 @@
+# Configuração das ferramentas de qualidade (RNF15)
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["hvu_sistema_web"]
+extend-exclude = ["*/migrations/*", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "N"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "contas", "hvu_sistema_web"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.coverage.run]
+source_pkgs = ["core", "contas", "hvu_sistema_web"]
+omit = ["*/migrations/*", "*/tests.py", "*/tests/*", "*/asgi.py", "*/wsgi.py", "*/manage.py"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+skip_covered = true

@@ -1,0 +1,53 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Início{% endblock %} · HVU/UEMA</title>
+  <link rel="stylesheet" href="{% static 'core/css/estilo.css' %}">
+  <script src="{% static 'core/js/menu.js' %}" defer></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo__barra">
+      <a class="topo__marca" href="{% url 'core:inicio' %}">HVU<span>/UEMA</span></a>
+      {% if user.is_authenticated %}
+        <button type="button" class="topo__menu-botao" aria-controls="menu-principal" aria-expanded="false">Menu</button>
+      {% endif %}
+    </div>
+    {% if user.is_authenticated %}
+      <nav id="menu-principal" class="menu" aria-label="Menu principal">
+        <ul class="menu__lista">
+          {% for item in menu %}
+            <li><a href="{{ item.url }}"{% if item.ativo %} aria-current="page"{% endif %}>{{ item.rotulo }}</a></li>
+          {% endfor %}
+        </ul>
+        <div class="menu__usuario">
+          <span class="menu__nome">{{ user.get_full_name|default:user.email }}<small>{{ user.get_perfil_display }}</small></span>
+          <form method="post" action="{% url 'contas:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="botao botao--secundario">Sair</button>
+          </form>
+        </div>
+      </nav>
+    {% endif %}
+  </header>
+
+  <main id="conteudo" class="conteudo" tabindex="-1">
+    {% if messages %}
+      <ul class="mensagens">
+        {% for message in messages %}
+          <li class="mensagem mensagem--{{ message.tags }}" role="status">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    Hospital Veterinário Universitário · Universidade Estadual do Maranhão
+  </footer>
+</body>
+</html>
