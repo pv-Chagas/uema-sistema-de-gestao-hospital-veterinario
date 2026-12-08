@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'core',
     'contas',
     'auditoria',
+    'cadastros',
 ]
 
 MIDDLEWARE = [
