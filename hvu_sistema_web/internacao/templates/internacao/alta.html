@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Alta · {{ internacao.animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'internacao:detalhe' internacao.pk %}">← Voltar à internação</a></p>
+  <h1>Alta · {{ internacao.animal.nome }}</h1>
+  <p class="subtitulo">Leito {{ internacao.leito }} · internado desde {{ internacao.data_entrada|date:"SHORT_DATETIME_FORMAT" }} ({{ internacao.dias_internado }}º dia). A alta encerra o atendimento.</p>
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes"><button type="submit" class="botao">Confirmar alta</button></div>
+  </form>
+{% endblock %}

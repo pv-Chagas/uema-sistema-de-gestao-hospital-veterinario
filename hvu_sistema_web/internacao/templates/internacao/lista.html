@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Internação{% endblock %}
+
+{% block conteudo %}
+  <h1>Internados ({{ internacoes|length }})</h1>
+  <p class="subtitulo">Acompanhamento pela equipe de plantão, inclusive aos fins de semana.</p>
+  {% if internacoes %}
+    <table class="tabela">
+      <caption class="sr-only">Animais internados, por leito</caption>
+      <thead><tr><th scope="col">Leito</th><th scope="col">Animal</th><th scope="col">Motivo</th><th scope="col">Entrada</th><th scope="col">Responsável</th></tr></thead>
+      <tbody>
+        {% for internacao in internacoes %}
+          <tr>
+            <td data-rotulo="Leito"><strong>{{ internacao.leito }}</strong></td>
+            <td data-rotulo="Animal"><a href="{% url 'internacao:detalhe' internacao.pk %}">{{ internacao.animal.nome }}</a> <span class="texto-suave">({{ internacao.animal.get_especie_display }}) · {{ internacao.animal.tutor.nome }}</span></td>
+            <td data-rotulo="Motivo">{{ internacao.motivo|truncatechars:80 }}</td>
+            <td data-rotulo="Entrada">{{ internacao.data_entrada|date:"SHORT_DATETIME_FORMAT" }} <span class="texto-suave">({{ internacao.dias_internado }}º dia)</span></td>
+            <td data-rotulo="Responsável">{{ internacao.veterinario.nome_exibicao }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhum animal internado.</p>
+  {% endif %}
+{% endblock %}

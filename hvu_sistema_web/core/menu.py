@@ -10,6 +10,7 @@ from django.urls import reverse
 from cadastros.permissoes import PERFIS_CONSULTA as PERFIS_CADASTROS
 from clinico.permissoes import PERFIS_CLINICOS, PERFIS_EXAMES
 from contas.models import Perfil
+from internacao.permissoes import PERFIS_PLANTAO
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
 from triagem.permissoes import PERFIS_FILA, PERFIS_TRIAGEM
 
@@ -67,6 +68,12 @@ ITENS_MENU = (
         'clinico:exames_pendentes',
         perfis=PERFIS_EXAMES,
         descricao='Exames aguardando resultado.',
+    ),
+    ItemMenu(
+        'Internação',
+        'internacao:lista',
+        perfis=PERFIS_PLANTAO,
+        descricao='Animais internados, evoluções e alta.',
     ),
     ItemMenu(
         'Tutores',

@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Internação · {{ internacao.animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'internacao:lista' %}">← Internados</a> · <a href="{% url 'clinico:prontuario' internacao.animal.pk %}">Histórico clínico</a></p>
+  <div class="cabecalho-pagina">
+    <h1>Internação · {{ internacao.animal.nome }}</h1>
+    {% if internacao.ativa %}
+      <span class="selo selo--status">Internado · leito {{ internacao.leito }} · {{ internacao.dias_internado }}º dia</span>
+    {% else %}
+      <span class="selo">Alta em {{ internacao.data_alta|date:"SHORT_DATETIME_FORMAT" }}</span>
+    {% endif %}
+  </div>
+  {% include 'clinico/_cabecalho_animal.html' with animal=internacao.animal %}
+
+  <dl class="dados">
+    <dt>Entrada</dt><dd>{{ internacao.data_entrada|date:"SHORT_DATETIME_FORMAT" }} · {{ internacao.veterinario.nome_exibicao }} (<a href="{% url 'clinico:consulta' internacao.consulta.pk %}">consulta de origem</a>)</dd>
+    <dt>Motivo</dt><dd>{{ internacao.motivo|linebreaksbr }}</dd>
+    {% if internacao.consulta.diagnostico %}<dt>Diagnóstico</dt><dd>{{ internacao.consulta.diagnostico|linebreaksbr }}</dd>{% endif %}
+    {% if not internacao.ativa %}<dt>Alta</dt><dd>{{ internacao.resumo_alta|linebreaksbr }}<br><span class="texto-suave">{{ internacao.alta_por.nome_exibicao }}</span></dd>{% endif %}
+  </dl>
+
+  {% if pode_dar_alta %}<div class="acoes"><a class="botao botao--contorno" href="{% url 'internacao:alta' internacao.pk %}">Dar alta</a></div>{% endif %}
+
+  <section id="evolucoes" aria-labelledby="titulo-evolucoes">
+    <h2 id="titulo-evolucoes">Evoluções</h2>
+    {% if form_evolucao %}
+      <form method="post" action="{% url 'internacao:evolucao' internacao.pk %}" class="formulario formulario--largo" novalidate>
+        {% csrf_token %}
+        {% include 'core/_erros_formulario.html' with form=form_evolucao %}
+        {% include 'core/_campo.html' with campo=form_evolucao.descricao %}
+        <div class="grade grade--4">
+          {% include 'core/_campo.html' with campo=form_evolucao.temperatura %}
+          {% include 'core/_campo.html' with campo=form_evolucao.freq_cardiaca %}
+          {% include 'core/_campo.html' with campo=form_evolucao.freq_respiratoria %}
+        </div>
+        {% include 'core/_campo.html' with campo=form_evolucao.visivel_tutor %}
+        <div class="acoes"><button type="submit" class="botao">Registrar evolução</button></div>
+      </form>
+    {% endif %}
+    {% if evolucoes %}
+      <ol class="linha-tempo">
+        {% for evolucao in evolucoes %}
+          <li>
+            <h3>{{ evolucao.data_hora|date:"l, d/m/Y H:i" }} · {{ evolucao.profissional.nome_exibicao }}{% if evolucao.visivel_tutor %} · <span class="selo">Visível ao tutor</span>{% endif %}</h3>
+            <p>{{ evolucao.descricao|linebreaksbr }}</p>
+            {% if evolucao.temperatura or evolucao.freq_cardiaca or evolucao.freq_respiratoria %}
+              <p class="texto-suave">{% if evolucao.temperatura %}{{ evolucao.temperatura }} °C{% endif %}{% if evolucao.freq_cardiaca %} · FC {{ evolucao.freq_cardiaca }} bpm{% endif %}{% if evolucao.freq_respiratoria %} · FR {{ evolucao.freq_respiratoria }} mpm{% endif %}</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="vazio">Nenhuma evolução registrada.</p>
+    {% endif %}
+  </section>
+{% endblock %}
