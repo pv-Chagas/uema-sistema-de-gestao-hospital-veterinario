@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from django.urls import reverse
 
 from cadastros.permissoes import PERFIS_CONSULTA as PERFIS_CADASTROS
+from clinico.permissoes import PERFIS_CLINICOS, PERFIS_EXAMES
 from contas.models import Perfil
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
 from triagem.permissoes import PERFIS_FILA, PERFIS_TRIAGEM
@@ -54,6 +55,18 @@ ITENS_MENU = (
         'triagem:fila',
         perfis=PERFIS_FILA,
         descricao='Fila por gravidade e ordem de chegada, atualizada automaticamente.',
+    ),
+    ItemMenu(
+        'Consultório',
+        'clinico:consultorio',
+        perfis=PERFIS_CLINICOS,
+        descricao='Chamar o próximo da fila e registrar consultas, exames e procedimentos.',
+    ),
+    ItemMenu(
+        'Exames',
+        'clinico:exames_pendentes',
+        perfis=PERFIS_EXAMES,
+        descricao='Exames aguardando resultado.',
     ),
     ItemMenu(
         'Tutores',

@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Exames pendentes{% endblock %}
+
+{% block conteudo %}
+  <h1>Exames aguardando resultado</h1>
+  {% if exames %}
+    <table class="tabela">
+      <caption class="sr-only">Exames pendentes, dos mais antigos aos mais recentes</caption>
+      <thead><tr><th scope="col">Solicitado</th><th scope="col">Exame</th><th scope="col">Animal</th><th scope="col">Veterinário</th><th scope="col"><span class="sr-only">Ação</span></th></tr></thead>
+      <tbody>
+        {% for exame in exames %}
+          <tr>
+            <td data-rotulo="Solicitado">{{ exame.data_solicitacao|date:"SHORT_DATETIME_FORMAT" }}</td>
+            <td data-rotulo="Exame">{{ exame.tipo }} <span class="texto-suave">({{ exame.get_categoria_display }})</span></td>
+            <td data-rotulo="Animal">{{ exame.consulta.animal.nome }}</td>
+            <td data-rotulo="Veterinário">{{ exame.consulta.veterinario.nome_exibicao }}</td>
+            <td data-rotulo="Ação"><a class="botao" href="{% url 'clinico:exame_resultado' exame.pk %}">Registrar resultado</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhum exame pendente.</p>
+  {% endif %}
+{% endblock %}

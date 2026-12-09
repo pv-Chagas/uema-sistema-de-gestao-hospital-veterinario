@@ -99,7 +99,7 @@ class MenuTests(TestCase):
     def test_outros_perfis_nao_veem_administracao(self):
         esperados = {
             Perfil.RECEPCAO: ['Início', 'Recepção', 'Agenda', 'Fila', 'Tutores', 'Animais'],
-            Perfil.VETERINARIO: ['Início', 'Agenda', 'Triagem', 'Fila', 'Tutores', 'Animais'],
+            Perfil.VETERINARIO: ['Início', 'Agenda', 'Triagem', 'Fila', 'Consultório', 'Exames', 'Tutores', 'Animais'],
             Perfil.TUTOR: ['Início'],
         }
         for perfil, rotulos in esperados.items():

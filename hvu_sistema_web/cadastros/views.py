@@ -128,10 +128,12 @@ class AnimalDetailView(ConsultaMixin, AuditarAcessoMixin, DetailView):
         return Animal.objects.select_related('tutor')
 
     def get_context_data(self, **kwargs):
+        from clinico.permissoes import PERFIS_PRONTUARIO
         from recepcao.permissoes import PERFIS_RECEPCAO
 
         return super().get_context_data(
             pode_recepcionar=usuario_tem_perfil(self.request.user, PERFIS_RECEPCAO),
+            pode_ver_prontuario=usuario_tem_perfil(self.request.user, PERFIS_PRONTUARIO),
             proximos_agendamentos=self.object.proximos_agendamentos(),
             atendimento_em_aberto=self.object.atendimento_em_aberto(),
             **kwargs,

@@ -1,0 +1,25 @@
+{% if exames %}
+  <table class="tabela">
+    <caption class="sr-only">Exames</caption>
+    <thead><tr><th scope="col">Exame</th><th scope="col">Solicitado</th><th scope="col">Resultado</th><th scope="col">Tutor vê?</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+    <tbody>
+      {% for exame in exames %}
+        <tr>
+          <td data-rotulo="Exame"><strong>{{ exame.tipo }}</strong> <span class="texto-suave">({{ exame.get_categoria_display }})</span>{% if exame.indicacao %}<br><span class="texto-suave">{{ exame.indicacao }}</span>{% endif %}</td>
+          <td data-rotulo="Solicitado">{{ exame.data_solicitacao|date:"SHORT_DATETIME_FORMAT" }}</td>
+          <td data-rotulo="Resultado">
+            {% if exame.pendente %}<span class="selo selo--status">Pendente</span>{% else %}
+              {{ exame.resultado|linebreaksbr|default:"" }}
+              {% if exame.arquivo %}<br><a href="{% url 'clinico:exame_arquivo' exame.pk %}">{% if exame.anexo_e_imagem %}Ver imagem{% else %}Baixar PDF{% endif %}</a>{% endif %}
+              <br><span class="texto-suave">{{ exame.data_resultado|date:"SHORT_DATETIME_FORMAT" }} · {{ exame.resultado_por.nome_exibicao }}</span>
+            {% endif %}
+          </td>
+          <td data-rotulo="Tutor vê?">{{ exame.visivel_tutor|yesno:"Sim,Não" }}</td>
+          <td data-rotulo="Ações">{% if pode_registrar_resultado %}<a href="{% url 'clinico:exame_resultado' exame.pk %}">{% if exame.pendente %}Registrar resultado{% else %}Editar resultado{% endif %}</a>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="vazio">Nenhum exame.</p>
+{% endif %}

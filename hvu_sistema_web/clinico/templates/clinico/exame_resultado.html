@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Resultado · {{ exame.tipo }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'clinico:consulta' exame.consulta.pk %}">← Voltar à consulta</a></p>
+  <h1>Resultado · {{ exame.tipo }}</h1>
+  <p class="subtitulo">{{ exame.consulta.animal.nome }} · {{ exame.get_categoria_display }} · solicitado em {{ exame.data_solicitacao|date:"SHORT_DATETIME_FORMAT" }}</p>
+  {% if exame.indicacao %}<p class="aviso-lgpd">Indicação: {{ exame.indicacao }}</p>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes"><button type="submit" class="botao">Salvar resultado</button></div>
+  </form>
+{% endblock %}

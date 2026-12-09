@@ -19,6 +19,10 @@
     <div><dt>Tutor</dt><dd><a href="{% url 'cadastros:tutor_detalhe' animal.tutor_id %}">{{ animal.tutor.nome }}</a> · {{ animal.tutor.telefone_formatado }}</dd></div>
   </dl>
 
+  {% if pode_ver_prontuario %}
+    <p><a class="botao botao--contorno" href="{% url 'clinico:prontuario' animal.pk %}">Ver prontuário</a></p>
+  {% endif %}
+
   {% if pode_recepcionar %}
     <div class="acoes">
       <a class="botao" href="{% url 'recepcao:agendamento_novo' animal.pk %}">Agendar consulta</a>

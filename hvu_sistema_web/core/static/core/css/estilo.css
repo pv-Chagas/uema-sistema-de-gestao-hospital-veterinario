@@ -437,3 +437,8 @@ fieldset[hidden] { display: none; }
   .grade--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tabela--fila tr.fila__linha--emergencia td { background: #fdecea; }
 }
+
+/* ---------- Consultório (Etapa 5) ---------- */
+.cartao a .gravidade { margin-left: .25rem; }
+.linha-tempo h2 { font-size: 1rem; margin: 0 0 .35rem; }
+section + section { margin-top: 2rem; }

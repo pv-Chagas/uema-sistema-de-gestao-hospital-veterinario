@@ -1,0 +1,4 @@
+<p class="subtitulo">
+  {{ animal.get_especie_display }}{% if animal.raca %} · {{ animal.raca }}{% endif %} · {{ animal.get_sexo_display }}{% if animal.idade %} · {{ animal.idade }}{% endif %}{% if animal.peso %} · {{ animal.peso_formatado }}{% endif %}
+  · Tutor: {{ animal.tutor.nome }}
+</p>

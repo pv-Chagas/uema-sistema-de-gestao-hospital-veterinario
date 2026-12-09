@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{{ titulo }} · {{ consulta.animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'clinico:consulta' consulta.pk %}">← Voltar à consulta</a></p>
+  <h1>{{ titulo }} · {{ consulta.animal.nome }}</h1>
+  {% include 'clinico/_cabecalho_animal.html' with animal=consulta.animal %}
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes"><button type="submit" class="botao">Salvar</button></div>
+  </form>
+{% endblock %}

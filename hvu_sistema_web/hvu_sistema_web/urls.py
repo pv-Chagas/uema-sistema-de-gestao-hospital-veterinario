@@ -10,5 +10,6 @@ urlpatterns = [
     path('cadastros/', include('cadastros.urls')),
     path('recepcao/', include('recepcao.urls')),
     path('triagem/', include('triagem.urls')),
+    path('clinico/', include('clinico.urls')),
     path('admin/', admin.site.urls),
 ]

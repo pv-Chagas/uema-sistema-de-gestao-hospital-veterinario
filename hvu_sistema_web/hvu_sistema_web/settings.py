@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'cadastros',
     'recepcao',
     'triagem',
+    'clinico',
 ]
 
 MIDDLEWARE = [
@@ -193,6 +194,12 @@ FORMAT_MODULE_PATH = ['hvu_sistema_web.formats']
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Anexos de exames (RF11). Não são servidos publicamente: o download passa por uma view
+# que confere o perfil e registra o acesso na auditoria (LGPD).
+MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'media'))
+MEDIA_URL = '/arquivos/'
+HVU_TAMANHO_MAXIMO_ANEXO_MB = 10
 
 
 # Email

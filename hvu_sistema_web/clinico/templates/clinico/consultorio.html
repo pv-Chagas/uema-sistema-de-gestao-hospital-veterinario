@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Consultório{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Consultório</h1>
+    <form method="post" action="{% url 'clinico:chamar_proximo' %}">
+      {% csrf_token %}
+      <button type="submit" class="botao"{% if not fila %} disabled{% endif %}>Chamar próximo da fila</button>
+    </form>
+  </div>
+
+  <section aria-labelledby="titulo-andamento">
+    <h2 id="titulo-andamento">Minhas consultas em andamento</h2>
+    {% if em_andamento %}
+      <ul class="cartoes">
+        {% for consulta in em_andamento %}
+          <li class="cartao">
+            <a href="{% url 'clinico:consulta' consulta.pk %}">
+              <strong>{{ consulta.animal.nome }}</strong>
+              {% if consulta.atendimento.triagem %}<span class="gravidade gravidade--{{ consulta.atendimento.triagem.gravidade|lower }}">{{ consulta.atendimento.triagem.get_gravidade_display }}</span>{% endif %}
+              <br><span class="texto-suave">{{ consulta.animal.get_especie_display }} · {{ consulta.animal.tutor.nome }} · desde {{ consulta.data_hora|time:"H:i" }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">Nenhuma consulta em andamento.</p>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="titulo-fila">
+    <h2 id="titulo-fila">Fila ({{ fila|length }})</h2>
+    {% if fila %}
+      <table class="tabela tabela--fila">
+        <caption class="sr-only">Fila de atendimento por gravidade e ordem de chegada</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Gravidade</th><th scope="col">Animal</th><th scope="col">Queixa principal</th><th scope="col">Espera</th><th scope="col"><span class="sr-only">Ação</span></th></tr></thead>
+        <tbody>
+          {% for at in fila %}
+            <tr class="fila__linha--{{ at.triagem.gravidade|lower }}">
+              <td data-rotulo="Posição">{{ forloop.counter }}º</td>
+              <td data-rotulo="Gravidade"><span class="gravidade gravidade--{{ at.triagem.gravidade|lower }}">{{ at.triagem.get_gravidade_display }}</span></td>
+              <td data-rotulo="Animal"><strong>{{ at.animal.nome }}</strong> <span class="texto-suave">({{ at.animal.get_especie_display }})</span></td>
+              <td data-rotulo="Queixa">{{ at.triagem.queixa_principal }}</td>
+              <td data-rotulo="Espera">{{ at.minutos_de_espera }} min</td>
+              <td data-rotulo="Ação">
+                <form method="post" action="{% url 'clinico:atender' at.pk %}">{% csrf_token %}<button type="submit" class="botao botao--contorno">Atender</button></form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vazio">Nenhum animal na fila.</p>
+    {% endif %}
+  </section>
+{% endblock %}

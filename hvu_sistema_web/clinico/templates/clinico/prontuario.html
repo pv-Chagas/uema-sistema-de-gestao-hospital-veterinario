@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Prontuário · {{ animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'cadastros:animal_detalhe' animal.pk %}">← Ficha do animal</a></p>
+  <h1>Prontuário · {{ animal.nome }}</h1>
+  {% include 'clinico/_cabecalho_animal.html' %}
+
+  {% if atendimentos %}
+    <ol class="linha-tempo">
+      {% for at in atendimentos %}
+        <li>
+          <h2>{{ at.data_hora_chegada|date:"SHORT_DATETIME_FORMAT" }} · <span class="selo selo--status">{{ at.get_status_display }}</span></h2>
+          {% if at.triagem %}
+            <p><strong>Triagem:</strong> <span class="gravidade gravidade--{{ at.triagem.gravidade|lower }}">{{ at.triagem.get_gravidade_display }}</span> · {{ at.triagem.queixa_principal }}</p>
+          {% endif %}
+          {% if at.consulta %}
+            {% with consulta=at.consulta %}
+              <p><strong>Consulta</strong> com {{ consulta.veterinario.nome_exibicao }} · <a href="{% url 'clinico:consulta' consulta.pk %}">abrir</a></p>
+              {% if consulta.diagnostico %}<p><strong>Diagnóstico:</strong> {{ consulta.diagnostico|linebreaksbr }}</p>{% endif %}
+              {% if consulta.conduta %}<p><strong>Conduta:</strong> {{ consulta.conduta|linebreaksbr }}</p>{% endif %}
+              {% if consulta.exames.all %}<p><strong>Exames:</strong> {% for exame in consulta.exames.all %}{{ exame.tipo }}{% if exame.pendente %} (pendente){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+              {% if consulta.procedimentos.all %}<p><strong>Procedimentos:</strong> {% for proc in consulta.procedimentos.all %}{{ proc.nome }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+            {% endwith %}
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="vazio">Nenhum atendimento registrado.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% if procedimentos %}
+  <table class="tabela">
+    <caption class="sr-only">Procedimentos</caption>
+    <thead><tr><th scope="col">Procedimento</th><th scope="col">Tipo</th><th scope="col">Quando</th><th scope="col">Tutor vê?</th></tr></thead>
+    <tbody>
+      {% for proc in procedimentos %}
+        <tr>
+          <td data-rotulo="Procedimento"><strong>{{ proc.nome }}</strong>{% if proc.descricao %}<br><span class="texto-suave">{{ proc.descricao|linebreaksbr }}</span>{% endif %}</td>
+          <td data-rotulo="Tipo">{{ proc.get_tipo_display }}</td>
+          <td data-rotulo="Quando">{{ proc.data_hora|date:"SHORT_DATETIME_FORMAT" }} · {{ proc.realizado_por.nome_exibicao }}</td>
+          <td data-rotulo="Tutor vê?">{{ proc.visivel_tutor|yesno:"Sim,Não" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="vazio">Nenhum procedimento.</p>
+{% endif %}

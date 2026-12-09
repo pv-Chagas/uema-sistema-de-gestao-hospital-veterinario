@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Consulta · {{ consulta.animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'clinico:consultorio' %}">← Consultório</a> · <a href="{% url 'clinico:prontuario' consulta.animal.pk %}">Prontuário completo</a></p>
+  <div class="cabecalho-pagina">
+    <h1>Consulta · {{ consulta.animal.nome }}</h1>
+    {% if consulta.finalizada %}<span class="selo">Finalizada em {{ consulta.finalizada_em|date:"SHORT_DATETIME_FORMAT" }}</span>{% else %}<span class="selo selo--status">Em andamento</span>{% endif %}
+  </div>
+  {% include 'clinico/_cabecalho_animal.html' with animal=consulta.animal %}
+  <p class="texto-suave">Veterinário: {{ consulta.veterinario.nome_exibicao }} · início {{ consulta.data_hora|date:"SHORT_DATETIME_FORMAT" }}</p>
+
+  {% if triagem %}
+    <section class="aviso-lgpd" aria-label="Triagem">
+      <strong>Triagem:</strong> <span class="gravidade gravidade--{{ triagem.gravidade|lower }}">{{ triagem.get_gravidade_display }}</span>
+      · {{ triagem.queixa_principal }}
+      {% if triagem.peso %} · {{ triagem.peso|floatformat:"-3" }} kg{% endif %}
+      {% if triagem.temperatura %} · {{ triagem.temperatura }} °C{% endif %}
+      {% if triagem.freq_cardiaca %} · FC {{ triagem.freq_cardiaca }} bpm{% endif %}
+      {% if triagem.freq_respiratoria %} · FR {{ triagem.freq_respiratoria }} mpm{% endif %}
+      {% if triagem.observacoes %}<br>{{ triagem.observacoes }}{% endif %}
+    </section>
+  {% endif %}
+
+  <section aria-labelledby="titulo-prontuario">
+    <h2 id="titulo-prontuario">Prontuário</h2>
+    {% if pode_editar %}
+      <form method="post" class="formulario formulario--largo" novalidate>
+        {% csrf_token %}
+        {% include 'core/_erros_formulario.html' %}
+        {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+        <div class="acoes">
+          <button type="submit" name="salvar" class="botao botao--contorno">Salvar</button>
+          <button type="submit" name="finalizar" class="botao">Salvar e finalizar consulta</button>
+        </div>
+      </form>
+    {% else %}
+      <dl class="dados">
+        <dt>Anamnese</dt><dd>{{ consulta.anamnese|linebreaksbr|default:"—" }}</dd>
+        <dt>Exame físico</dt><dd>{{ consulta.exame_fisico|linebreaksbr|default:"—" }}</dd>
+        <dt>Diagnóstico</dt><dd>{{ consulta.diagnostico|linebreaksbr|default:"—" }}</dd>
+        <dt>Conduta</dt><dd>{{ consulta.conduta|linebreaksbr|default:"—" }}</dd>
+      </dl>
+    {% endif %}
+  </section>
+
+  <section id="exames" aria-labelledby="titulo-exames">
+    <div class="cabecalho-pagina">
+      <h2 id="titulo-exames">Exames</h2>
+      {% if pode_editar %}<a class="botao botao--contorno" href="{% url 'clinico:exame_novo' consulta.pk %}">Solicitar exame</a>{% endif %}
+    </div>
+    {% include 'clinico/_exames.html' %}
+  </section>
+
+  <section id="procedimentos" aria-labelledby="titulo-procedimentos">
+    <div class="cabecalho-pagina">
+      <h2 id="titulo-procedimentos">Procedimentos</h2>
+      {% if pode_editar %}<a class="botao botao--contorno" href="{% url 'clinico:procedimento_novo' consulta.pk %}">Registrar procedimento</a>{% endif %}
+    </div>
+    {% include 'clinico/_procedimentos.html' %}
+  </section>
+{% endblock %}
