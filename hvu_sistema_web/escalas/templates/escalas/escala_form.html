@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Adicionar à escala{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'escalas:semana' %}">← Escala</a></p>
+  <h1>Adicionar à escala</h1>
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes">
+      <button type="submit" class="botao">Salvar</button>
+      <button type="submit" name="continuar" class="botao botao--contorno">Salvar e adicionar outro</button>
+    </div>
+  </form>
+{% endblock %}

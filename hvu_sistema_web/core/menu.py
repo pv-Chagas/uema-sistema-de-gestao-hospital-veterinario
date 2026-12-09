@@ -10,6 +10,7 @@ from django.urls import reverse
 from cadastros.permissoes import PERFIS_CONSULTA as PERFIS_CADASTROS
 from clinico.permissoes import PERFIS_CLINICOS, PERFIS_EXAMES, PERFIS_HISTORICO
 from contas.models import Perfil
+from escalas.permissoes import PERFIS_VER_ESCALA
 from internacao.permissoes import PERFIS_PLANTAO
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
 from triagem.permissoes import PERFIS_FILA, PERFIS_TRIAGEM
@@ -87,6 +88,12 @@ ITENS_MENU = (
         'clinico:historico',
         perfis=PERFIS_HISTORICO,
         descricao='Linha do tempo de cada animal: consultas, exames, internações e vacinas.',
+    ),
+    ItemMenu(
+        'Escala',
+        'escalas:semana',
+        perfis=PERFIS_VER_ESCALA,
+        descricao='Escala semanal por turno, com plantões de fim de semana.',
     ),
     ItemMenu(
         'Tutores',
