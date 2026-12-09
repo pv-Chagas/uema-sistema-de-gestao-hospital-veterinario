@@ -1,23 +1,54 @@
 {% extends 'core/base.html' %}
+{% load static %}
 
 {% block titulo %}Início{% endblock %}
 
 {% block conteudo %}
-  <h1>Olá, {{ user.first_name|default:user.email }}</h1>
-  <p class="subtitulo">Perfil: <strong>{{ user.get_perfil_display }}</strong> · {% now 'd/m/Y' %}</p>
+  <section class="boas-vindas" aria-labelledby="titulo-inicio">
+    <div>
+      <p class="sobretitulo sobretitulo--ponto">{{ user.get_perfil_display }} · {% now 'l, j \d\e F' %}</p>
+      <h1 id="titulo-inicio">Olá, {{ user.first_name|default:user.email }}.</h1>
+      <p>Cuidado, conhecimento e acolhimento em cada atendimento. Escolha por onde começar.</p>
+    </div>
+    <figure class="boas-vindas__foto">
+      <img src="{% static 'core/img/equipe.webp' %}" alt="" width="334" height="254">
+    </figure>
+  </section>
 
-  <h2>Acesso rápido</h2>
   {% if atalhos %}
-    <ul class="cartoes">
-      {% for item in atalhos %}
-        <li class="cartao">
+    <h2 class="sr-only">Acesso rápido</h2>
+    <ul class="atalhos-destaque">
+      {% for item in atalhos|slice:':3' %}
+        <li>
           <a href="{{ item.url }}">
-            <span class="cartao__titulo">{{ item.rotulo }}</span>
-            {% if item.descricao %}<span class="cartao__texto">{{ item.descricao }}</span>{% endif %}
+            <svg class="icone" aria-hidden="true"><use href="#i-{{ item.icone }}"></use></svg>
+            <span><strong>{{ item.rotulo }}</strong>{% if item.descricao %}<small>{{ item.descricao }}</small>{% endif %}</span>
+            <svg class="icone seta" aria-hidden="true"><use href="#i-seta"></use></svg>
           </a>
         </li>
       {% endfor %}
     </ul>
+
+    {% if atalhos|length > 3 %}
+      <div class="secao-titulo">
+        <div>
+          <p class="sobretitulo">Cuidado integral</p>
+          <h2>Mais cuidado em cada etapa.</h2>
+        </div>
+      </div>
+      <ul class="cartoes">
+        {% for item in atalhos|slice:'3:' %}
+          <li class="cartao">
+            <a href="{{ item.url }}">
+              <span class="cartao__icone"><svg class="icone" aria-hidden="true"><use href="#i-{{ item.icone }}"></use></svg></span>
+              <span class="cartao__titulo">{{ item.rotulo }}</span>
+              {% if item.descricao %}<span class="cartao__texto">{{ item.descricao }}</span>{% endif %}
+              <span class="link-seta cartao__acao" aria-hidden="true">Acessar <svg class="icone"><use href="#i-seta"></use></svg></span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
   {% else %}
     <p class="vazio">Nenhum módulo disponível para o seu perfil no momento.</p>
   {% endif %}

@@ -1,31 +1,76 @@
 {% extends 'core/base.html' %}
+{% load static %}
 
 {% block titulo %}Entrar{% endblock %}
 
-{% block conteudo %}
-  <div class="painel-login">
-    <h1>Entrar</h1>
-    <p class="subtitulo">Plataforma de Gestão Hospitalar Veterinária</p>
+{% block layout %}
+  <main id="conteudo" class="entrada" tabindex="-1">
+    <div class="entrada__destaque">
+      <div class="recipiente entrada__grade">
+        <div class="entrada__texto">
+          <p class="sobretitulo sobretitulo--ponto">Saúde animal. Compromisso com a vida.</p>
+          <h1>Para quem é parte da sua família.</h1>
+          <p>Cuidado, conhecimento e acolhimento para o seu pet. Plataforma de gestão do Hospital Veterinário da UEMA.</p>
 
-    <form method="post" class="formulario" novalidate>
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ next }}">
+          {% include 'core/_mensagens.html' %}
+          <div class="painel-login">
+            <h2>Entrar</h2>
+            <p class="subtitulo">Use o e-mail e a senha cadastrados no hospital.</p>
 
-      {% if form.non_field_errors %}
-        <div class="erros-formulario" role="alert" id="erros-login">
-          {% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}
+            <form method="post" class="formulario" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ next }}">
+
+              {% if form.non_field_errors %}
+                <div class="erros-formulario" role="alert" id="erros-login">
+                  {% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}
+                </div>
+              {% endif %}
+
+              {% for campo in form %}
+                <div class="campo">
+                  <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                  {{ campo }}
+                  {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
+                </div>
+              {% endfor %}
+
+              <button type="submit" class="botao botao--grande botao--bloco">
+                Entrar <svg class="icone" aria-hidden="true"><use href="#i-seta"></use></svg>
+              </button>
+            </form>
+            <p class="entrada__ajuda">
+              <svg class="icone" aria-hidden="true"><use href="#i-cadeado"></use></svg>
+              Esqueceu a senha ou ainda não tem acesso? Procure a recepção do HVU.
+            </p>
+          </div>
         </div>
-      {% endif %}
 
-      {% for campo in form %}
-        <div class="campo">
-          <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-          {{ campo }}
-          {% for erro in campo.errors %}<p class="campo__erro">{{ erro }}</p>{% endfor %}
-        </div>
-      {% endfor %}
+        <figure class="foto-destaque">
+          <img src="{% static 'core/img/recepcao.webp' %}" alt="Veterinária sorrindo enquanto examina um cão golden retriever." width="408" height="258">
+          <figcaption>
+            <svg class="icone" aria-hidden="true"><use href="#i-coracao"></use></svg>
+            <span><strong>Ciência que cuida. Amor que acolhe.</strong><small>Hospital Veterinário · UEMA</small></span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
 
-      <button type="submit" class="botao botao--bloco">Entrar</button>
-    </form>
-  </div>
+    <section class="faixa-verde" aria-label="Quem usa a plataforma">
+      <ul class="recipiente">
+        <li>
+          <svg class="icone" aria-hidden="true"><use href="#i-estetoscopio"></use></svg>
+          <span><strong>Equipe do hospital</strong><small>Recepção, triagem, consultas, internação e vacinas.</small></span>
+        </li>
+        <li>
+          <svg class="icone" aria-hidden="true"><use href="#i-pata"></use></svg>
+          <span><strong>Tutores</strong><small>Exames, procedimentos e boletins liberados para o seu pet.</small></span>
+        </li>
+        <li>
+          <svg class="icone" aria-hidden="true"><use href="#i-livro"></use></svg>
+          <span><strong>Ensino e pesquisa</strong><small>Histórico clínico para aulas, sem dados pessoais do tutor.</small></span>
+        </li>
+      </ul>
+    </section>
+  </main>
 {% endblock %}

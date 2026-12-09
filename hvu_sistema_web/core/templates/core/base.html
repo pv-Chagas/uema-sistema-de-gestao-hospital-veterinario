@@ -3,53 +3,103 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11532f">
   <title>{% block titulo %}Início{% endblock %} · HVU/UEMA</title>
+  <link rel="preload" href="{% static 'core/fontes/inter-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'core/css/estilo.css' %}">
   <script src="{% static 'core/js/menu.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </head>
-<body>
+<body class="{% block classe_corpo %}{% if user.is_authenticated %}corpo--app{% else %}corpo--publico{% endif %}{% endblock %}">
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  {% include 'core/_icones.html' %}
+
+  <div class="faixa-uema">
+    <div class="recipiente faixa-uema__conteudo">
+      <span>Universidade Estadual do Maranhão</span>
+      <span class="faixa-uema__lema">Ensino, pesquisa e cuidado com a vida.</span>
+    </div>
+  </div>
 
   <header class="topo">
-    <div class="topo__barra">
-      <a class="topo__marca" href="{% url 'core:inicio' %}">HVU<span>/UEMA</span></a>
+    <div class="recipiente topo__barra">
+      {% include 'core/_marca.html' %}
       {% if user.is_authenticated %}
-        <button type="button" class="topo__menu-botao" aria-controls="menu-principal" aria-expanded="false">Menu</button>
-      {% endif %}
-    </div>
-    {% if user.is_authenticated %}
-      <nav id="menu-principal" class="menu" aria-label="Menu principal">
-        <ul class="menu__lista">
-          {% for item in menu %}
-            <li><a href="{{ item.url }}"{% if item.ativo %} aria-current="page"{% endif %}>{{ item.rotulo }}</a></li>
-          {% endfor %}
-        </ul>
-        <div class="menu__usuario">
-          <span class="menu__nome">{{ user.get_full_name|default:user.email }}<small>{{ user.get_perfil_display }}</small></span>
-          <a class="menu__link-senha" href="{% url 'contas:minha_senha' %}">Alterar senha</a>
+        <div class="topo__usuario">
+          <span class="usuario">
+            <span class="usuario__avatar" aria-hidden="true">{{ user.first_name|default:user.email|first|upper }}</span>
+            <span class="usuario__nome">{{ user.get_full_name|default:user.email }}<small>{{ user.get_perfil_display }}</small></span>
+          </span>
+          <a class="link-discreto" href="{% url 'contas:minha_senha' %}">Alterar senha</a>
           <form method="post" action="{% url 'contas:logout' %}">
             {% csrf_token %}
-            <button type="submit" class="botao botao--secundario">Sair</button>
+            <button type="submit" class="botao botao--pilula">Sair <svg class="icone" aria-hidden="true"><use href="#i-sair"></use></svg></button>
           </form>
         </div>
-      </nav>
-    {% endif %}
+        <button type="button" class="topo__menu-botao" aria-controls="menu-principal" aria-expanded="false">
+          <svg class="icone" aria-hidden="true"><use href="#i-menu"></use></svg> Menu
+        </button>
+      {% endif %}
+    </div>
   </header>
 
-  <main id="conteudo" class="conteudo" tabindex="-1">
-    {% if messages %}
-      <ul class="mensagens">
-        {% for message in messages %}
-          <li class="mensagem mensagem--{{ message.tags }}" role="status">{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-    {% block conteudo %}{% endblock %}
-  </main>
+  {% block layout %}
+    <div class="recipiente {% if user.is_authenticated %}app{% else %}publico{% endif %}">
+      {% if user.is_authenticated %}
+        <nav id="menu-principal" class="menu" aria-label="Menu principal">
+          <p class="sobretitulo menu__titulo">Módulos</p>
+          <ul class="menu__lista">
+            {% for item in menu %}
+              <li>
+                <a href="{{ item.url }}"{% if item.ativo %} aria-current="page"{% endif %}>
+                  <svg class="icone" aria-hidden="true"><use href="#i-{{ item.icone }}"></use></svg>{{ item.rotulo }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+          <div class="menu__usuario">
+            <span class="usuario__nome">{{ user.get_full_name|default:user.email }}<small>{{ user.get_perfil_display }}</small></span>
+            <a class="link-discreto" href="{% url 'contas:minha_senha' %}">Alterar senha</a>
+            <form method="post" action="{% url 'contas:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="botao botao--pilula botao--contorno">Sair</button>
+            </form>
+          </div>
+        </nav>
+      {% endif %}
+      <main id="conteudo" class="conteudo" tabindex="-1">
+        {% include 'core/_mensagens.html' %}
+        {% block conteudo %}{% endblock %}
+      </main>
+    </div>
+  {% endblock %}
 
   <footer class="rodape">
-    Hospital Veterinário Universitário · Universidade Estadual do Maranhão
+    <div class="recipiente rodape__grade">
+      <div class="rodape__marca">
+        {% include 'core/_marca.html' with clara=True %}
+        <p>Cuidado animal, ensino e compromisso com a sociedade.</p>
+      </div>
+      <div>
+        <p class="rodape__titulo">O hospital</p>
+        <ul class="rodape__lista">
+          <li>Hospital Veterinário Universitário</li>
+          <li>Ensino, pesquisa e extensão</li>
+          <li>Universidade Estadual do Maranhão</li>
+        </ul>
+      </div>
+      <div>
+        <p class="rodape__titulo">Seus dados</p>
+        <ul class="rodape__lista">
+          <li>Acesso por perfil e registro de auditoria</li>
+          <li>Tratamento conforme a LGPD</li>
+        </ul>
+      </div>
+    </div>
+    <div class="recipiente rodape__base">
+      <span>© {% now 'Y' %} HVU/UEMA · Universidade Estadual do Maranhão</span>
+      <span>Cuidar dos animais é cuidar da vida.</span>
+    </div>
   </footer>
 </body>
 </html>

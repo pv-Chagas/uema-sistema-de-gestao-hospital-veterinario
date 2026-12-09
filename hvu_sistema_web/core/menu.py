@@ -37,6 +37,33 @@ class ItemMenu:
         return usuario.is_staff or not self.requer_staff
 
 
+# Ícone de cada módulo (símbolos em core/templates/core/_icones.html)
+ICONES = {
+    'core:inicio': 'casa',
+    'recepcao:painel': 'prancheta',
+    'recepcao:agenda': 'calendario',
+    'triagem:aguardando': 'pulso',
+    'triagem:fila': 'lista',
+    'clinico:consultorio': 'estetoscopio',
+    'clinico:exames_pendentes': 'frasco',
+    'internacao:lista': 'leito',
+    'vacinacao:doses': 'seringa',
+    'clinico:historico': 'livro',
+    'escalas:semana': 'relogio',
+    'portal:inicio': 'pata',
+    'portal:meus_dados': 'usuario',
+    'cadastros:tutores': 'pessoas',
+    'cadastros:animais': 'pata',
+    'portal:solicitacoes': 'escudo',
+    'relatorios:painel': 'grafico',
+    'pesquisa:lista': 'banco',
+    'cadastros:importar': 'enviar',
+    'contas:usuarios': 'pessoas',
+    'auditoria:lista': 'documento',
+    'admin:index': 'ajustes',
+}
+
+
 ITENS_MENU = (
     ItemMenu('Início', 'core:inicio'),
     ItemMenu(
@@ -180,7 +207,15 @@ def itens_para(usuario, caminho_atual=''):
         if not item.visivel_para(usuario):
             continue
         url = reverse(item.url_name)
-        itens.append({'rotulo': item.rotulo, 'url': url, 'descricao': item.descricao, 'ativo': False})
+        itens.append(
+            {
+                'rotulo': item.rotulo,
+                'url': url,
+                'descricao': item.descricao,
+                'icone': ICONES.get(item.url_name, 'casa'),
+                'ativo': False,
+            }
+        )
     candidatos = [
         i for i in itens if (caminho_atual == i['url'] if i['url'] == '/' else caminho_atual.startswith(i['url']))
     ]
