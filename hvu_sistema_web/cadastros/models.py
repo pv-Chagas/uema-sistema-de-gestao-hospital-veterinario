@@ -5,6 +5,7 @@ from datetime import date
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 
 from .validadores import formatar_cpf, formatar_telefone, mascarar_cpf, somente_digitos, validar_cpf
@@ -114,6 +115,9 @@ class Animal(models.Model):
 
     def __str__(self):
         return f'{self.nome} ({self.get_especie_display()})'
+
+    def get_absolute_url(self):
+        return reverse('cadastros:animal_detalhe', args=[self.pk])
 
     def proximos_agendamentos(self):
         """Consultas futuras ainda em aberto (módulo de recepção)."""

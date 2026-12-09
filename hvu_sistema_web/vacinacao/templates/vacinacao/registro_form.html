@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{{ titulo }} · {{ animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{{ animal.get_absolute_url }}">← {{ animal.nome }}</a></p>
+  <h1>{{ titulo }} · {{ animal.nome }}</h1>
+  {% include 'clinico/_cabecalho_animal.html' %}
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes"><button type="submit" class="botao">Salvar</button></div>
+  </form>
+{% endblock %}

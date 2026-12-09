@@ -12,5 +12,6 @@ urlpatterns = [
     path('triagem/', include('triagem.urls')),
     path('clinico/', include('clinico.urls')),
     path('internacao/', include('internacao.urls')),
+    path('vacinacao/', include('vacinacao.urls')),
     path('admin/', admin.site.urls),
 ]

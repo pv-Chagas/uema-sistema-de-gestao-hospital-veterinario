@@ -13,6 +13,7 @@ from contas.models import Perfil
 from internacao.permissoes import PERFIS_PLANTAO
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
 from triagem.permissoes import PERFIS_FILA, PERFIS_TRIAGEM
+from vacinacao.permissoes import PERFIS_DOSES
 
 TODOS_OS_PERFIS = tuple(Perfil.values)
 
@@ -74,6 +75,12 @@ ITENS_MENU = (
         'internacao:lista',
         perfis=PERFIS_PLANTAO,
         descricao='Animais internados, evoluções e alta.',
+    ),
+    ItemMenu(
+        'Vacinas',
+        'vacinacao:doses',
+        perfis=PERFIS_DOSES,
+        descricao='Doses vencidas ou a vencer nos próximos 7 dias.',
     ),
     ItemMenu(
         'Tutores',

@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Doses a vencer{% endblock %}
+
+{% block conteudo %}
+  <h1>Doses vencidas ou a vencer</h1>
+  <p class="subtitulo">Próximas doses até {{ dias_aviso }} dias a partir de hoje, incluindo as atrasadas. Some da lista quando a vacina é aplicada de novo.</p>
+  {% if doses %}
+    <table class="tabela">
+      <caption class="sr-only">Doses a vencer, das mais antigas às mais recentes</caption>
+      <thead><tr><th scope="col">Próxima dose</th><th scope="col">Animal</th><th scope="col">Vacina</th><th scope="col">Última aplicação</th><th scope="col">Tutor</th></tr></thead>
+      <tbody>
+        {% for dose in doses %}
+          <tr>
+            <td data-rotulo="Próxima dose">
+              {{ dose.proxima_dose|date }}
+              {% with dias=dose.dias_para_proxima_dose %}
+                {% if dias < 0 %}<span class="selo selo--atrasado">Atrasada há {{ dose.dias_de_atraso }} dia{{ dose.dias_de_atraso|pluralize }}</span>
+                {% elif dias == 0 %}<span class="selo selo--status">Hoje</span>
+                {% else %}<span class="texto-suave">em {{ dias }} dia{{ dias|pluralize }}</span>{% endif %}
+              {% endwith %}
+            </td>
+            <td data-rotulo="Animal"><a href="{{ dose.animal.get_absolute_url }}">{{ dose.animal.nome }}</a> <span class="texto-suave">({{ dose.animal.get_especie_display }})</span></td>
+            <td data-rotulo="Vacina">{{ dose.vacina }}</td>
+            <td data-rotulo="Última aplicação">{{ dose.data_aplicacao|date }}</td>
+            <td data-rotulo="Tutor">{{ dose.animal.tutor.nome }} · {{ dose.animal.tutor.telefone_formatado }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhuma dose vencida ou a vencer.</p>
+  {% endif %}
+{% endblock %}

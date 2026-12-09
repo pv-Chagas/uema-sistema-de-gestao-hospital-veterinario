@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'triagem',
     'clinico',
     'internacao',
+    'vacinacao',
 ]
 
 MIDDLEWARE = [
