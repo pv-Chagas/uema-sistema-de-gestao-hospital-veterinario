@@ -188,3 +188,56 @@ class FormatoDataTests(TestCase):
             Context({'data': datetime.date(2026, 3, 9), 'momento': datetime.datetime(2026, 3, 9, 14, 5)})
         )
         self.assertEqual(texto, '09/03/2026 09/03/2026 14:05')
+
+
+@override_settings(DEBUG=True)
+class SeedTests(TestCase):
+    def test_popula_todos_os_modulos_sem_duplicar(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from cadastros.models import Animal, Tutor
+        from cadastros.validadores import cpf_valido
+        from clinico.models import Consulta, Exame
+        from escalas.models import Escala
+        from internacao.models import Internacao
+        from pesquisa.models import SolicitacaoExportacao
+        from portal.models import NotificacaoTutor, SolicitacaoDados
+        from recepcao.models import STATUS_EM_ABERTO, Agendamento, Atendimento
+        from vacinacao.models import Vacinacao
+
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('seed', senha='Senha-Seed-123', animais=20, dias=10, stdout=StringIO())
+
+        self.assertTrue(self.client.login(username='veterinario@demo.hvu', password='Senha-Seed-123'))
+        self.assertEqual(
+            set(get_user_model().objects.filter(email__endswith='@demo.hvu').values_list('perfil', flat=True)),
+            set(Perfil.values),
+        )
+        self.assertEqual(Animal.objects.count(), 20)
+        self.assertTrue(all(cpf_valido(cpf) for cpf in Tutor.objects.values_list('cpf', flat=True)))
+        self.assertTrue(Tutor.objects.filter(usuario__email='tutor@demo.hvu').exists())
+        for modelo in (Consulta, Exame, Agendamento, Vacinacao, Escala, SolicitacaoDados, SolicitacaoExportacao):
+            self.assertTrue(modelo.objects.exists(), modelo.__name__)
+        self.assertEqual(Atendimento.objects.filter(status='AGUARDANDO_TRIAGEM').count(), 2)
+        self.assertTrue(Atendimento.objects.filter(status='NA_FILA').exists())
+        self.assertGreaterEqual(Vacinacao.doses_a_vencer().count(), 3)
+        abertos = list(Atendimento.objects.filter(status__in=STATUS_EM_ABERTO).values_list('animal', flat=True))
+        self.assertEqual(len(abertos), len(set(abertos)))  # no máximo um atendimento aberto por animal
+        leitos = list(Internacao.objects.filter(data_alta__isnull=True).values_list('leito', flat=True))
+        self.assertEqual(len(leitos), len(set(leitos)))
+        self.assertFalse(Escala.objects.filter(data__week_day__in=[1, 7]).exclude(turno='PLANTAO').exists())  # RN04
+        self.assertFalse(NotificacaoTutor.objects.exists())  # a carga não dispara e-mails
+
+        totais = Atendimento.objects.count(), Escala.objects.count(), Vacinacao.objects.count()
+        saida = StringIO()
+        call_command('seed', senha='Senha-Seed-123', animais=20, dias=10, stdout=saida)
+        self.assertIn('Já havia', saida.getvalue())
+        self.assertEqual((Atendimento.objects.count(), Escala.objects.count(), Vacinacao.objects.count()), totais)
+
+    def test_bloqueado_em_producao(self):
+        from django.core.management import CommandError, call_command
+
+        with self.settings(DEBUG=False), self.assertRaises(CommandError):
+            call_command('seed')

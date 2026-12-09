@@ -86,6 +86,23 @@ coverage report --rcfile=../pyproject.toml
 
 > No Linux/macOS, ative o ambiente com `source .venv/bin/activate` e defina as variáveis com `export DB_PORT=3307`.
 
+### Dados de teste (seed)
+
+Para preencher o banco com dados fictícios de todos os módulos (usuários, tutores, animais, um mês de
+atendimentos com triagens, consultas, exames, internações e vacinas, a fila de hoje, a agenda, as escalas
+e pedidos do portal e de pesquisa):
+
+```bash
+cd hvu_sistema_web
+python manage.py seed                      # opções: --animais 120 --dias 60 --senha 'Outra-Senha'
+```
+
+Há um usuário por perfil, todos com a senha `Hvu@Teste2026`: `recepcao@demo.hvu`, `tecnico@demo.hvu`,
+`veterinario@demo.hvu`, `professor@demo.hvu`, `estudante@demo.hvu`, `direcao@demo.hvu`,
+`administrador@demo.hvu` e `tutor@demo.hvu` (acesso ao portal). Rodar de novo não duplica dados; para
+recomeçar do zero, `python manage.py flush` (apaga **tudo**) e o seed. O comando se recusa a rodar com
+`DJANGO_DEBUG=false`.
+
 ## 📚 Documentação do projeto
 
 * **Especificação de Requisitos e Modelagem (Google Docs):** [Acessar Documento](https://docs.google.com/document/d/1UVs-dYqFcXIGaVfowPNE-BEyQNOiDCd8h1k6qIecHkg/edit?usp=sharing)
