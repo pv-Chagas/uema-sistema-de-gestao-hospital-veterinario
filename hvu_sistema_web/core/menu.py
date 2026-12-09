@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from django.urls import reverse
 
-from contas.models import Perfil
+from contas.models import PERFIS_PROFISSIONAIS, Perfil
 
 TODOS_OS_PERFIS = tuple(Perfil.values)
 
@@ -28,6 +28,12 @@ class ItemMenu:
 
 ITENS_MENU = (
     ItemMenu('Início', 'core:inicio'),
+    ItemMenu(
+        'Tutores e animais',
+        'cadastros:tutores',
+        perfis=(*PERFIS_PROFISSIONAIS, Perfil.ADMINISTRADOR),
+        descricao='Cadastro e consulta de tutores e seus animais.',
+    ),
     ItemMenu(
         'Usuários',
         'contas:usuarios',

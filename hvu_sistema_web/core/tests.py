@@ -91,15 +91,20 @@ class MenuTests(TestCase):
 
     def test_administrador_staff_ve_administracao(self):
         admin = criar_usuario(Perfil.ADMINISTRADOR, is_staff=True)
-        self.assertEqual(self.rotulos(admin), ['Início', 'Usuários', 'Auditoria', 'Administração'])
+        self.assertEqual(self.rotulos(admin), ['Início', 'Tutores e animais', 'Usuários', 'Auditoria', 'Administração'])
 
     def test_administrador_sem_staff_nao_ve_administracao(self):
         self.assertNotIn('Administração', self.rotulos(criar_usuario(Perfil.ADMINISTRADOR)))
 
     def test_outros_perfis_nao_veem_administracao(self):
-        for perfil in (Perfil.RECEPCAO, Perfil.TUTOR, Perfil.VETERINARIO):
+        esperado = {
+            Perfil.RECEPCAO: ['Início', 'Tutores e animais'],
+            Perfil.TUTOR: ['Início'],
+            Perfil.VETERINARIO: ['Início', 'Tutores e animais'],
+        }
+        for perfil, rotulos in esperado.items():
             with self.subTest(perfil=perfil):
-                self.assertEqual(self.rotulos(criar_usuario(perfil)), ['Início'])
+                self.assertEqual(self.rotulos(criar_usuario(perfil)), rotulos)
 
     def test_item_ativo_conforme_caminho(self):
         usuario = criar_usuario(Perfil.RECEPCAO)
@@ -119,7 +124,7 @@ class InicioTests(TestCase):
         self.assertContains(resposta, 'Olá, Bia')
         self.assertContains(resposta, 'Recepção')
         self.assertContains(resposta, 'aria-current="page"')
-        self.assertContains(resposta, 'Nenhum módulo disponível')
+        self.assertContains(resposta, 'Tutores e animais')
         self.assertNotContains(resposta, 'Administração')
 
     def test_administrador_ve_atalho_de_administracao(self):

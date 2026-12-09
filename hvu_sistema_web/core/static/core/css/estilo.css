@@ -175,6 +175,7 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 .75rem; }
   border-radius: var(--raio);
 }
 .campo input[aria-invalid="true"] { border-color: var(--cor-erro); }
+.campo input[type="checkbox"] { width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; accent-color: var(--cor-primaria); }
 .campo__erro { color: var(--cor-erro); font-size: .9rem; margin: 0; }
 .erros-formulario {
   padding: .75rem 1rem;
