@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'internacao',
     'vacinacao',
     'escalas',
+    'portal',
 ]
 
 MIDDLEWARE = [
@@ -204,12 +205,34 @@ MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'media'))
 MEDIA_URL = '/arquivos/'
 HVU_TAMANHO_MAXIMO_ANEXO_MB = 10
 
+# E-mail (RF20): ver MAILERS mais abaixo.
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'HVU/UEMA <nao-responda@localhost>')
+# Endereço público do sistema, usado nos links dos e-mails
+HVU_URL_BASE = os.environ.get('HVU_URL_BASE', 'http://localhost:8000')
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Sem EMAIL_HOST, as mensagens aparecem no console (desenvolvimento).
+if os.environ.get('EMAIL_HOST'):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ['EMAIL_HOST'],
+                'port': int(os.environ.get('EMAIL_PORT', '587')),
+                'username': os.environ.get('EMAIL_HOST_USER', ''),
+                'password': os.environ.get('EMAIL_HOST_PASSWORD', ''),
+                'use_tls': os.environ.get('EMAIL_USE_TLS', 'true').lower() in {'1', 'true', 'sim', 'yes'},
+                'timeout': 10,
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
+

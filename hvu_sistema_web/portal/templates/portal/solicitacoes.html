@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Solicitações de dados{% endblock %}
+
+{% block conteudo %}
+  <h1>Solicitações de dados (LGPD)</h1>
+  <nav class="acoes" aria-label="Filtrar por situação">
+    {% for valor, rotulo in opcoes_status %}
+      <a class="botao{% if valor != status_atual %} botao--contorno{% endif %}" href="?status={{ valor }}"{% if valor == status_atual %} aria-current="page"{% endif %}>{{ rotulo }}</a>
+    {% endfor %}
+  </nav>
+  {% if solicitacoes %}
+    <table class="tabela">
+      <caption class="sr-only">Solicitações</caption>
+      <thead><tr><th scope="col">Aberta em</th><th scope="col">Tutor</th><th scope="col">Tipo</th><th scope="col">Descrição</th><th scope="col"><span class="sr-only">Ação</span></th></tr></thead>
+      <tbody>
+        {% for s in solicitacoes %}
+          <tr>
+            <td data-rotulo="Aberta em">{{ s.criada_em|date:"SHORT_DATETIME_FORMAT" }}</td>
+            <td data-rotulo="Tutor"><a href="{% url 'cadastros:tutor_detalhe' s.tutor_id %}">{{ s.tutor.nome }}</a></td>
+            <td data-rotulo="Tipo">{{ s.get_tipo_display }}</td>
+            <td data-rotulo="Descrição">{{ s.descricao|truncatechars:120 }}{% if s.resposta %}<br><span class="texto-suave">Resposta: {{ s.resposta|truncatechars:120 }}</span>{% endif %}</td>
+            <td data-rotulo="Ação">{% if s.aberta %}<a class="botao" href="{% url 'portal:responder' s.pk %}">Responder</a>{% else %}<span class="texto-suave">{{ s.respondida_por.nome_exibicao }}</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhuma solicitação.</p>
+  {% endif %}
+{% endblock %}

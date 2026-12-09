@@ -12,6 +12,7 @@ from clinico.permissoes import PERFIS_CLINICOS, PERFIS_EXAMES, PERFIS_HISTORICO
 from contas.models import Perfil
 from escalas.permissoes import PERFIS_VER_ESCALA
 from internacao.permissoes import PERFIS_PLANTAO
+from portal.permissoes import PERFIS_ATENDER_SOLICITACOES, PERFIS_TUTOR
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
 from triagem.permissoes import PERFIS_FILA, PERFIS_TRIAGEM
 from vacinacao.permissoes import PERFIS_DOSES
@@ -96,6 +97,18 @@ ITENS_MENU = (
         descricao='Escala semanal por turno, com plantões de fim de semana.',
     ),
     ItemMenu(
+        'Meus animais',
+        'portal:inicio',
+        perfis=PERFIS_TUTOR,
+        descricao='Exames, procedimentos e boletins liberados pela equipe do HVU.',
+    ),
+    ItemMenu(
+        'Meus dados',
+        'portal:meus_dados',
+        perfis=PERFIS_TUTOR,
+        descricao='Seus dados cadastrais e pedidos de cópia ou correção (LGPD).',
+    ),
+    ItemMenu(
         'Tutores',
         'cadastros:tutores',
         perfis=PERFIS_CADASTROS,
@@ -106,6 +119,12 @@ ITENS_MENU = (
         'cadastros:animais',
         perfis=PERFIS_CADASTROS,
         descricao='Pacientes do hospital e seus tutores.',
+    ),
+    ItemMenu(
+        'Solicitações LGPD',
+        'portal:solicitacoes',
+        perfis=PERFIS_ATENDER_SOLICITACOES,
+        descricao='Pedidos de tutores para cópia ou correção dos dados.',
     ),
     ItemMenu(
         'Usuários',

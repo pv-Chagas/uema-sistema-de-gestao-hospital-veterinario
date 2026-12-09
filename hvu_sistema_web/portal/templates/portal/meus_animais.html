@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Meus animais{% endblock %}
+
+{% block conteudo %}
+  <h1>Meus animais</h1>
+  {% if not tutor %}
+    {% include 'portal/_sem_cadastro.html' %}
+  {% elif animais %}
+    <ul class="cartoes">
+      {% for animal in animais %}
+        <li class="cartao">
+          <a href="{% url 'portal:animal' animal.pk %}">
+            <span class="cartao__titulo">{{ animal.nome }}</span>
+            <span class="cartao__texto">{{ animal.get_especie_display }}{% if animal.raca %} · {{ animal.raca }}{% endif %}{% if animal.idade %} · {{ animal.idade }}{% endif %}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">Nenhum animal cadastrado em seu nome.</p>
+  {% endif %}
+{% endblock %}

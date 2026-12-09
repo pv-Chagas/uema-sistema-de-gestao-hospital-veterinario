@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Responder solicitação{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'portal:solicitacoes' %}">← Solicitações</a></p>
+  <h1>{{ solicitacao.get_tipo_display }} · {{ solicitacao.tutor.nome }}</h1>
+  <p class="subtitulo">Aberta em {{ solicitacao.criada_em|date:"SHORT_DATETIME_FORMAT" }} · <a href="{% url 'cadastros:tutor_detalhe' solicitacao.tutor_id %}">ver cadastro</a>{% if solicitacao.tipo == 'CORRECAO' %} (faça a correção no cadastro antes de responder){% endif %}</p>
+  <blockquote class="aviso-lgpd">{{ solicitacao.descricao|linebreaksbr }}</blockquote>
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes"><button type="submit" class="botao">Enviar resposta</button></div>
+  </form>
+{% endblock %}

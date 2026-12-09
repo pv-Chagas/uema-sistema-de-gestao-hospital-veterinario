@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{{ animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'portal:inicio' %}">← Meus animais</a></p>
+  <h1>{{ animal.nome }}</h1>
+  <p class="subtitulo">{{ animal.get_especie_display }}{% if animal.raca %} · {{ animal.raca }}{% endif %} · {{ animal.get_sexo_display }}{% if animal.idade %} · {{ animal.idade }}{% endif %}{% if animal.peso %} · {{ animal.peso_formatado }}{% endif %}</p>
+  <p class="aviso-lgpd">Aqui aparecem apenas os registros que a equipe do HVU liberou para você. Dúvidas? Fale com a recepção.</p>
+
+  <section aria-labelledby="titulo-agenda">
+    <h2 id="titulo-agenda">Próximas consultas</h2>
+    {% if proximos_agendamentos %}
+      <ul class="linha-tempo">{% for ag in proximos_agendamentos %}<li>{{ ag.data_hora|date:"l, d/m/Y \à\s H:i" }} · {{ ag.veterinario.nome_exibicao }}</li>{% endfor %}</ul>
+    {% else %}<p class="vazio">Nenhuma consulta agendada.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="titulo-exames">
+    <h2 id="titulo-exames">Exames</h2>
+    {% if exames %}
+      <ol class="linha-tempo">
+        {% for exame in exames %}
+          <li>
+            <h3>{{ exame.data_resultado|date:"d/m/Y" }} · {{ exame.tipo }}</h3>
+            {% if exame.resultado %}<p>{{ exame.resultado|linebreaksbr }}</p>{% endif %}
+            {% if exame.arquivo %}<p><a href="{% url 'portal:exame_arquivo' exame.pk %}">{% if exame.anexo_e_imagem %}Ver imagem{% else %}Baixar resultado (PDF){% endif %}</a></p>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}<p class="vazio">Nenhum exame disponível.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="titulo-procedimentos">
+    <h2 id="titulo-procedimentos">Procedimentos</h2>
+    {% if procedimentos %}
+      <ol class="linha-tempo">
+        {% for proc in procedimentos %}
+          <li><h3>{{ proc.data_hora|date:"d/m/Y" }} · {{ proc.nome }} <span class="texto-suave">({{ proc.get_tipo_display|lower }})</span></h3>{% if proc.descricao %}<p>{{ proc.descricao|linebreaksbr }}</p>{% endif %}</li>
+        {% endfor %}
+      </ol>
+    {% else %}<p class="vazio">Nenhum procedimento disponível.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="titulo-internacao">
+    <h2 id="titulo-internacao">Boletins da internação</h2>
+    {% if evolucoes %}
+      <ol class="linha-tempo">
+        {% for ev in evolucoes %}
+          <li><h3>{{ ev.data_hora|date:"l, d/m/Y H:i" }}</h3><p>{{ ev.descricao|linebreaksbr }}</p></li>
+        {% endfor %}
+      </ol>
+    {% else %}<p class="vazio">Nenhum boletim disponível.</p>{% endif %}
+  </section>
+{% endblock %}

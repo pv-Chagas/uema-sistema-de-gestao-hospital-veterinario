@@ -10,7 +10,7 @@ extend-exclude = ["*/migrations/*", ".claude"]
 select = ["E", "F", "W", "I", "B", "UP", "DJ", "N"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "contas", "auditoria", "cadastros", "recepcao", "triagem", "clinico", "internacao", "vacinacao", "escalas", "hvu_sistema_web"]
+known-first-party = ["core", "contas", "auditoria", "cadastros", "recepcao", "triagem", "clinico", "internacao", "vacinacao", "escalas", "portal", "hvu_sistema_web"]
 
 [tool.ruff.format]
 quote-style = "single"

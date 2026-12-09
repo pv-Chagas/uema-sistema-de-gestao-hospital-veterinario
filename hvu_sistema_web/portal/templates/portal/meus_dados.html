@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Meus dados{% endblock %}
+
+{% block conteudo %}
+  <h1>Meus dados</h1>
+  {% if not tutor %}
+    {% include 'portal/_sem_cadastro.html' %}
+  {% else %}
+    <dl class="dados">
+      <div><dt>Nome</dt><dd>{{ tutor.nome }}</dd></div>
+      <div><dt>CPF</dt><dd>{{ tutor.cpf_mascarado }}</dd></div>
+      <div><dt>Telefone</dt><dd>{{ tutor.telefone_formatado }}</dd></div>
+      <div><dt>E-mail</dt><dd>{{ tutor.email|default:"Não informado" }}</dd></div>
+      <div><dt>Endereço</dt><dd>{{ tutor.endereco }}</dd></div>
+      <div><dt>Consentimento LGPD</dt><dd>{% if tutor.data_consentimento %}Registrado em {{ tutor.data_consentimento|date:"d/m/Y" }}{% else %}{{ tutor.consentimento_lgpd|yesno:"Sim,Não" }}{% endif %}</dd></div>
+    </dl>
+
+    <h2>Pedir cópia ou correção dos dados</h2>
+    <p class="subtitulo">Pela LGPD você pode pedir uma cópia dos seus dados ou a correção de algo errado.</p>
+    <form method="post" class="formulario" novalidate>
+      {% csrf_token %}
+      {% include 'core/_erros_formulario.html' %}
+      {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+      <div class="acoes"><button type="submit" class="botao">Enviar solicitação</button></div>
+    </form>
+
+    <h2>Minhas solicitações</h2>
+    {% if solicitacoes %}
+      <ol class="linha-tempo">
+        {% for s in solicitacoes %}
+          <li>
+            <h3>{{ s.criada_em|date:"d/m/Y" }} · {{ s.get_tipo_display }} · <span class="selo{% if s.aberta %} selo--status{% endif %}">{{ s.get_status_display }}</span></h3>
+            <p>{{ s.descricao|linebreaksbr }}</p>
+            {% if s.resposta %}<p><strong>Resposta:</strong> {{ s.resposta|linebreaksbr }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}<p class="vazio">Nenhuma solicitação.</p>{% endif %}
+  {% endif %}
+{% endblock %}
