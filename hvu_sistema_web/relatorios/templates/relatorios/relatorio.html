@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Relatório por período{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'relatorios:painel' %}">← Indicadores</a></p>
+  <h1>Relatório por período</h1>
+  <form method="get" class="filtros filtros--linha" novalidate>
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="filtros__acoes"><button type="submit" class="botao">Gerar</button></div>
+  </form>
+
+  {% if relatorio %}
+    <div class="acoes">
+      <a class="botao botao--contorno" href="?inicio={{ relatorio.inicio|date:'Y-m-d' }}&fim={{ relatorio.fim|date:'Y-m-d' }}&formato=csv">Exportar CSV</a>
+      <a class="botao botao--contorno" href="?inicio={{ relatorio.inicio|date:'Y-m-d' }}&fim={{ relatorio.fim|date:'Y-m-d' }}&formato=pdf">Exportar PDF</a>
+    </div>
+    <h2>{{ relatorio.inicio|date:"d/m/Y" }} a {{ relatorio.fim|date:"d/m/Y" }}</h2>
+    <ul class="indicadores">
+      {% for rotulo, valor in relatorio.resumo %}
+        <li><span class="indicador__valor">{{ valor }}</span> <span class="indicador__rotulo">{{ rotulo }}</span></li>
+      {% endfor %}
+    </ul>
+    {% for secao in relatorio.secoes %}
+      <section aria-labelledby="secao-{{ forloop.counter }}">
+        <h2 id="secao-{{ forloop.counter }}">{{ secao.titulo }}</h2>
+        {% if secao.nota %}<p class="texto-suave">{{ secao.nota }}</p>{% endif %}
+        {% if secao.linhas %}
+          <table class="tabela tabela--compacta">
+            <thead><tr>{% for coluna in secao.colunas %}<th scope="col">{{ coluna }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for linha in secao.linhas_rotuladas %}
+                <tr>{% for coluna, valor in linha %}<td data-rotulo="{{ coluna }}">{{ valor }}</td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="vazio">Sem registros no período.</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

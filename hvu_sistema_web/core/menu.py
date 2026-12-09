@@ -14,6 +14,7 @@ from escalas.permissoes import PERFIS_VER_ESCALA
 from internacao.permissoes import PERFIS_PLANTAO
 from portal.permissoes import PERFIS_ATENDER_SOLICITACOES, PERFIS_TUTOR
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
+from relatorios.permissoes import PERFIS_RELATORIOS
 from triagem.permissoes import PERFIS_FILA, PERFIS_TRIAGEM
 from vacinacao.permissoes import PERFIS_DOSES
 
@@ -125,6 +126,12 @@ ITENS_MENU = (
         'portal:solicitacoes',
         perfis=PERFIS_ATENDER_SOLICITACOES,
         descricao='Pedidos de tutores para cópia ou correção dos dados.',
+    ),
+    ItemMenu(
+        'Indicadores',
+        'relatorios:painel',
+        perfis=PERFIS_RELATORIOS,
+        descricao='Indicadores do dia e relatórios por período (CSV e PDF).',
     ),
     ItemMenu(
         'Usuários',

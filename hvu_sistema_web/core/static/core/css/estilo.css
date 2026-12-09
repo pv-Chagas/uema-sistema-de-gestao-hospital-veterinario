@@ -455,3 +455,10 @@ section + section { margin-top: 2rem; }
 .escala:last-child { border-bottom: 0; }
 .escala--minha strong::after { content: ' (você)'; font-weight: 400; }
 .link-botao { padding: 0; font: inherit; font-size: .85rem; color: var(--cor-erro, #b42318); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+
+/* ---------- Relatórios (Etapa 11) ---------- */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem; margin: 1rem 0; padding: 0; list-style: none; }
+.indicadores li { display: flex; flex-direction: column; padding: 1rem; background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio); }
+.indicador__valor { font-size: 1.6rem; font-weight: 700; color: var(--cor-primaria-escura); }
+.indicador__rotulo { font-size: .9rem; color: var(--cor-texto-suave, inherit); }
+@media (min-width: 768px) { .tabela--compacta { max-width: 40rem; } }

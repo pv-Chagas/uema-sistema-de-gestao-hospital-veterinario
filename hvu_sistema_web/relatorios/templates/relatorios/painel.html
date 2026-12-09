@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Indicadores{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Indicadores de hoje</h1>
+    <a class="botao" href="{% url 'relatorios:periodo' %}">Relatório por período</a>
+  </div>
+  <p class="subtitulo">{{ indicadores.hoje|date:"l, d/m/Y" }}</p>
+  <ul class="indicadores">
+    <li><span class="indicador__valor">{{ indicadores.atendimentos }}</span> <span class="indicador__rotulo">atendimentos hoje</span></li>
+    <li><span class="indicador__valor">{{ indicadores.aguardando_triagem }}</span> <span class="indicador__rotulo">aguardando triagem</span></li>
+    <li><span class="indicador__valor">{{ indicadores.na_fila }}</span> <span class="indicador__rotulo">na fila</span></li>
+    <li><span class="indicador__valor">{{ indicadores.em_atendimento }}</span> <span class="indicador__rotulo">em consulta</span></li>
+    <li><span class="indicador__valor">{{ indicadores.espera_media }}</span> <span class="indicador__rotulo">espera média até a consulta</span></li>
+    <li><span class="indicador__valor">{{ indicadores.internados }}</span> <span class="indicador__rotulo">leitos ocupados</span></li>
+    <li><span class="indicador__valor">{{ indicadores.doses_atrasadas }}</span> <span class="indicador__rotulo">doses de vacina atrasadas</span></li>
+  </ul>
+{% endblock %}

@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'vacinacao',
     'escalas',
     'portal',
+    'relatorios',
 ]
 
 MIDDLEWARE = [
