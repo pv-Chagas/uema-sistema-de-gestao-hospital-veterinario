@@ -8,10 +8,12 @@ from dataclasses import dataclass
 from django.urls import reverse
 
 from cadastros.permissoes import PERFIS_CONSULTA as PERFIS_CADASTROS
+from cadastros.permissoes import PERFIS_IMPORTACAO
 from clinico.permissoes import PERFIS_CLINICOS, PERFIS_EXAMES, PERFIS_HISTORICO
 from contas.models import Perfil
 from escalas.permissoes import PERFIS_VER_ESCALA
 from internacao.permissoes import PERFIS_PLANTAO
+from pesquisa.permissoes import PERFIS_AUTORIZAR_EXPORTACAO, PERFIS_SOLICITAR_EXPORTACAO
 from portal.permissoes import PERFIS_ATENDER_SOLICITACOES, PERFIS_TUTOR
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
 from relatorios.permissoes import PERFIS_RELATORIOS
@@ -132,6 +134,18 @@ ITENS_MENU = (
         'relatorios:painel',
         perfis=PERFIS_RELATORIOS,
         descricao='Indicadores do dia e relatórios por período (CSV e PDF).',
+    ),
+    ItemMenu(
+        'Dados para pesquisa',
+        'pesquisa:lista',
+        perfis=PERFIS_SOLICITAR_EXPORTACAO + PERFIS_AUTORIZAR_EXPORTACAO,
+        descricao='Exportação anonimizada mediante autorização da direção.',
+    ),
+    ItemMenu(
+        'Importar cadastros',
+        'cadastros:importar',
+        perfis=PERFIS_IMPORTACAO,
+        descricao='Tutores e animais a partir de planilha CSV.',
     ),
     ItemMenu(
         'Usuários',

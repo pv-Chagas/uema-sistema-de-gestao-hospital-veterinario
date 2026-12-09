@@ -1,15 +1,18 @@
 from django.contrib import messages
 from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, FormView, ListView, UpdateView
 
-from auditoria.servicos import AuditarAcessoMixin
-from core.permissoes import PerfilRequeridoMixin, usuario_tem_perfil
+from auditoria.models import Acao
+from auditoria.servicos import AuditarAcessoMixin, registrar
+from core.permissoes import PerfilRequeridoMixin, perfil_requerido, usuario_tem_perfil
 
-from .forms import AnimalForm, BuscaForm, FiltroAnimaisForm, TutorForm
+from .forms import AnimalForm, BuscaForm, FiltroAnimaisForm, ImportacaoForm, TutorForm
+from .importacao import ImportacaoError, csv_modelo, importar
 from .models import Animal, Tutor
-from .permissoes import PERFIS_CONSULTA, PERFIS_EDICAO
+from .permissoes import PERFIS_CONSULTA, PERFIS_EDICAO, PERFIS_IMPORTACAO
 from .validadores import somente_digitos
 
 
@@ -130,12 +133,16 @@ class AnimalDetailView(ConsultaMixin, AuditarAcessoMixin, DetailView):
     def get_context_data(self, **kwargs):
         from clinico.permissoes import PERFIS_PRONTUARIO
         from recepcao.permissoes import PERFIS_RECEPCAO
+        from vacinacao.permissoes import PERFIS_VACINACAO
 
         return super().get_context_data(
             pode_recepcionar=usuario_tem_perfil(self.request.user, PERFIS_RECEPCAO),
             pode_ver_prontuario=usuario_tem_perfil(self.request.user, PERFIS_PRONTUARIO),
             proximos_agendamentos=self.object.proximos_agendamentos(),
             atendimento_em_aberto=self.object.atendimento_em_aberto(),
+            pode_vacinar=usuario_tem_perfil(self.request.user, PERFIS_VACINACAO),
+            vacinacoes=self.object.vacinacoes.all()[:10],
+            testes_rapidos=self.object.testes_rapidos.all()[:10],
             **kwargs,
         )
 
@@ -181,3 +188,37 @@ class AnimalUpdateView(EdicaoMixin, AuditarAcessoMixin, UpdateView):
 
     def get_success_url(self):
         return reverse('cadastros:animal_detalhe', args=[self.object.pk])
+
+
+class ImportacaoView(PerfilRequeridoMixin, FormView):
+    """Importação de tutores e animais via CSV com relatório de inconsistências (RF25)."""
+
+    perfis_permitidos = PERFIS_IMPORTACAO
+    form_class = ImportacaoForm
+    template_name = 'cadastros/importacao.html'
+
+    def form_valid(self, form):
+        simulacao = 'importar' not in self.request.POST
+        try:
+            resultado = importar(form.cleaned_data['arquivo'], simulacao=simulacao)
+        except ImportacaoError as erro:
+            form.add_error('arquivo', str(erro))
+            return self.form_invalid(form)
+        if not simulacao:
+            registrar(
+                Acao.CRIACAO,
+                request=self.request,
+                entidade='cadastros.Importacao',
+                descricao=(
+                    f'Importação CSV: {resultado.tutores_criados} tutor(es) e {resultado.animais_criados} animal(is); '
+                    f'{resultado.linhas_com_erro} linha(s) com erro'
+                ),
+            )
+        return self.render_to_response(self.get_context_data(form=ImportacaoForm(), resultado=resultado))
+
+
+@perfil_requerido(*PERFIS_IMPORTACAO)
+def modelo_importacao(request):
+    resposta = HttpResponse(csv_modelo(), content_type='text/csv; charset=utf-8')
+    resposta['Content-Disposition'] = 'attachment; filename="modelo-importacao-hvu.csv"'
+    return resposta

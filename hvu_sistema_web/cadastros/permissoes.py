@@ -7,3 +7,6 @@ PERFIS_EDICAO = (Perfil.RECEPCAO,)
 
 # Equipe assistencial consulta os dados para o atendimento.
 PERFIS_CONSULTA = (Perfil.RECEPCAO, Perfil.TECNICO, Perfil.VETERINARIO)
+
+# UC15 · RF25: importação de cadastros em lote.
+PERFIS_IMPORTACAO = (Perfil.ADMINISTRADOR,)

@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Importar cadastros{% endblock %}
+
+{% block conteudo %}
+  <h1>Importar tutores e animais</h1>
+  <p class="subtitulo">Uma linha por animal, com os dados do tutor. Tutores já cadastrados (mesmo CPF) são reaproveitados sem alteração. <a href="{% url 'cadastros:importar_modelo' %}">Baixar planilha modelo</a>.</p>
+  <p class="aviso-lgpd">Só importe tutores que deram consentimento para o tratamento dos dados (coluna <code>consentimento_lgpd</code> = sim).</p>
+
+  <form method="post" enctype="multipart/form-data" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes">
+      <button type="submit" name="conferir" class="botao botao--contorno">Conferir sem gravar</button>
+      <button type="submit" name="importar" class="botao">Importar</button>
+    </div>
+  </form>
+
+  {% if resultado %}
+    <section aria-labelledby="titulo-resultado" aria-live="polite">
+      <h2 id="titulo-resultado">{% if resultado.simulacao %}Conferência (nada foi gravado){% else %}Importação concluída{% endif %}</h2>
+      <ul class="indicadores">
+        <li><span class="indicador__valor">{{ resultado.linhas_lidas }}</span> <span class="indicador__rotulo">linhas lidas</span></li>
+        <li><span class="indicador__valor">{{ resultado.tutores_criados }}</span> <span class="indicador__rotulo">tutores {% if resultado.simulacao %}a criar{% else %}criados{% endif %}</span></li>
+        <li><span class="indicador__valor">{{ resultado.animais_criados }}</span> <span class="indicador__rotulo">animais {% if resultado.simulacao %}a criar{% else %}criados{% endif %}</span></li>
+        <li><span class="indicador__valor">{{ resultado.linhas_com_erro }}</span> <span class="indicador__rotulo">linhas com erro</span></li>
+      </ul>
+      {% if resultado.erros %}
+        <h3>Inconsistências</h3>
+        <table class="tabela tabela--compacta">
+          <thead><tr><th scope="col">Linha</th><th scope="col">Problema</th></tr></thead>
+          <tbody>{% for linha, mensagem in resultado.erros %}<tr><td data-rotulo="Linha">{{ linha }}</td><td data-rotulo="Problema">{{ mensagem }}</td></tr>{% endfor %}</tbody>
+        </table>
+      {% endif %}
+      {% if resultado.ignorados %}
+        <h3>Ignorados</h3>
+        <ul>{% for linha, motivo in resultado.ignorados %}<li>Linha {{ linha }}: {{ motivo }}</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

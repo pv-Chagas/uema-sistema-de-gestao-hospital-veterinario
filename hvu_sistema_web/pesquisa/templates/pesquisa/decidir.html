@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Decidir pedido de dados{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'pesquisa:lista' %}">← Dados para pesquisa</a></p>
+  <h1>Pedido de {{ solicitacao.solicitante.nome_exibicao }}</h1>
+  <p class="subtitulo">{{ solicitacao.solicitante.get_perfil_display }} · atendimentos de {{ solicitacao.inicio|date }} a {{ solicitacao.fim|date }} · pedido em {{ solicitacao.criada_em|date:"SHORT_DATETIME_FORMAT" }}</p>
+  <blockquote class="aviso-lgpd">{{ solicitacao.finalidade|linebreaksbr }}</blockquote>
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes"><button type="submit" class="botao">Registrar decisão</button></div>
+  </form>
+{% endblock %}

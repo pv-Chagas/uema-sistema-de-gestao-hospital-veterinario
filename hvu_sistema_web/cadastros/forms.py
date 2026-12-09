@@ -95,3 +95,21 @@ class BuscaForm(forms.Form):
 
 class FiltroAnimaisForm(BuscaForm):
     especie = forms.ChoiceField(label='Espécie', required=False, choices=[('', 'Todas'), *Especie.choices])
+
+
+class ImportacaoForm(forms.Form):
+    arquivo = forms.FileField(
+        label='Arquivo CSV',
+        help_text='Separado por ponto e vírgula ou vírgula, em UTF-8. Até 2 MB e 5.000 linhas.',
+        widget=forms.ClearableFileInput(attrs={'accept': '.csv,text/csv'}),
+    )
+
+    TAMANHO_MAXIMO = 2 * 1024 * 1024
+
+    def clean_arquivo(self):
+        arquivo = self.cleaned_data['arquivo']
+        if not arquivo.name.lower().endswith('.csv'):
+            raise forms.ValidationError('Envie um arquivo .csv.')
+        if arquivo.size > self.TAMANHO_MAXIMO:
+            raise forms.ValidationError('O arquivo deve ter no máximo 2 MB.')
+        return arquivo

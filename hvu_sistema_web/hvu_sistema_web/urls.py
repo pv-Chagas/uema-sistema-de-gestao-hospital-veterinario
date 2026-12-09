@@ -16,5 +16,6 @@ urlpatterns = [
     path('escalas/', include('escalas.urls')),
     path('portal/', include('portal.urls')),
     path('relatorios/', include('relatorios.urls')),
+    path('pesquisa/', include('pesquisa.urls')),
     path('admin/', admin.site.urls),
 ]

@@ -405,3 +405,105 @@ class PesoFormatadoTests(SimpleTestCase):
         for peso, esperado in casos:
             with self.subTest(peso=peso):
                 self.assertEqual(Animal(peso=peso).peso_formatado, esperado)
+
+
+class ImportacaoTests(TestCase):
+    """UC15 · RF25 – importação de tutores e animais via CSV com relatório de inconsistências."""
+
+    CABECALHO = (
+        'tutor_nome;tutor_cpf;tutor_telefone;tutor_email;tutor_endereco;consentimento_lgpd;'
+        'animal_nome;especie;raca;sexo;data_nascimento;peso_kg;castrado'
+    )
+
+    def setUp(self):
+
+        self.admin = get_user_model().objects.create_user(
+            'admin@hvu.uema.br', 'Senha-Segura-123', perfil=Perfil.ADMINISTRADOR
+        )
+        self.client.force_login(self.admin)
+        self.url = reverse('cadastros:importar')
+
+    def enviar(self, linhas, botao='importar', cabecalho=None, codificacao='utf-8'):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        texto = '\n'.join([cabecalho or self.CABECALHO, *linhas])
+        arquivo = SimpleUploadedFile('dados.csv', texto.encode(codificacao), content_type='text/csv')
+        return self.client.post(self.url, {'arquivo': arquivo, botao: ''})
+
+    def test_importa_e_relata_inconsistencias(self):
+        criar_tutor()  # CPF_1 já existe
+        linhas = [
+            f'Ana;{formatar_cpf(CPF_2)};(98) 98888-1111;ana@x.com;Rua B;sim;'
+            'Thor;canina;Labrador;Macho;10/02/2021;30,5;sim',
+            f'Ana;{CPF_2};98988881111;;Rua B;sim;Luna;Felina;;F;;;não',
+            f'Outro nome;{CPF_1};98900000000;;Rua X;não;Bidu;CANINA;;M;;;',
+            f'Ana;{CPF_2};98988881111;;Rua B;sim;Thor;Canina;;M;;;',
+            'Sem consentimento;39053344705;98911112222;;Rua C;não;Pipoca;Canina;;M;;;',
+            'CPF ruim;11111111111;98911112222;;Rua C;sim;Nina;Canina;;F;;;',
+            f'Ana;{CPF_2};98988881111;;Rua B;sim;Kiko;Dinossauro;;M;;;',
+            f'Ana;{CPF_2};98988881111;;Rua B;sim;Kiko;Ave;;Talvez;31/02/2020;abc;talvez',
+            f'Ana;{CPF_2};98988881111;;Rua B;sim;;Ave;;M;;;',
+        ]
+        resposta = self.enviar(linhas)
+        resultado = resposta.context['resultado']
+        self.assertFalse(resultado.simulacao)
+        self.assertEqual((resultado.linhas_lidas, resultado.tutores_criados, resultado.animais_criados), (9, 1, 3))
+        self.assertEqual([linha for linha, _ in resultado.ignorados], [5])
+        erros = dict(resultado.erros)
+        self.assertIn('consentimento LGPD', erros[6])
+        self.assertIn('cpf', erros[7].lower())
+        self.assertIn('Dinossauro', erros[8])
+        self.assertIn('sexo', erros[9])
+        self.assertIn('animal_nome', erros[10])
+        ana = Tutor.objects.get(cpf=CPF_2)
+        self.assertTrue(ana.consentimento_lgpd)
+        self.assertEqual(ana.telefone, '98988881111')
+        thor = ana.animais.get(nome='Thor')
+        self.assertEqual((thor.especie, thor.sexo, thor.peso, thor.castrado), ('CANINA', 'M', Decimal('30.5'), True))
+        self.assertEqual(thor.data_nascimento, date(2021, 2, 10))
+        existente = Tutor.objects.get(cpf=CPF_1)
+        self.assertNotEqual(existente.nome, 'Outro nome')  # tutor existente não é alterado
+        self.assertTrue(existente.animais.filter(nome='Bidu').exists())
+        self.assertContains(resposta, 'Inconsistências')
+        self.assertTrue(RegistroAuditoria.objects.filter(entidade='cadastros.Importacao').exists())
+
+    def test_conferir_nao_grava(self):
+        resposta = self.enviar([f'Ana;{CPF_2};98988881111;;Rua B;sim;Thor;Canina;;M;;;'], botao='conferir')
+        resultado = resposta.context['resultado']
+        self.assertTrue(resultado.simulacao)
+        self.assertEqual((resultado.tutores_criados, resultado.animais_criados), (1, 1))
+        self.assertFalse(Tutor.objects.exists())
+        self.assertContains(resposta, 'nada foi gravado')
+
+    def test_virgula_e_latin1(self):
+        cabecalho = self.CABECALHO.replace(';', ',')
+        linha = f'José,{CPF_2},98988881111,,Rua São João,sim,Tóbi,Canina,,M,2021-02-10,"12,5",'
+        resultado = self.enviar([linha], cabecalho=cabecalho, codificacao='latin-1').context['resultado']
+        self.assertEqual(resultado.animais_criados, 1, resultado.erros)
+        self.assertEqual(Tutor.objects.get().nome, 'José')
+        self.assertEqual(Animal.objects.get().peso, Decimal('12.5'))
+
+    def test_arquivo_invalido(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        resposta = self.enviar([], cabecalho='nome;cpf')
+        self.assertContains(resposta, 'Colunas obrigatórias ausentes')
+        texto = self.client.post(self.url, {'arquivo': SimpleUploadedFile('x.txt', b'a'), 'importar': ''})
+        self.assertContains(texto, 'Envie um arquivo .csv.')
+        with mock.patch('cadastros.forms.ImportacaoForm.TAMANHO_MAXIMO', 1):
+            self.assertContains(self.enviar(['x']), 'no máximo 2 MB')
+        with mock.patch('cadastros.importacao.MAXIMO_LINHAS', 1):
+            linhas = [f'Ana;{CPF_2};98988881111;;Rua B;sim;A{i};Canina;;M;;;' for i in range(2)]
+            self.assertContains(self.enviar(linhas), 'mais de 1 linhas')
+        self.assertFalse(Animal.objects.exists())
+
+    def test_modelo_e_permissoes(self):
+        modelo = self.client.get(reverse('cadastros:importar_modelo'))
+        self.assertIn('modelo-importacao-hvu.csv', modelo['Content-Disposition'])
+        self.assertIn('tutor_cpf', modelo.content.decode('utf-8-sig'))
+        self.assertContains(self.client.get(self.url), 'Baixar planilha modelo')
+
+        recepcao = get_user_model().objects.create_user('r2@hvu.uema.br', 'Senha-Segura-123', perfil=Perfil.RECEPCAO)
+        self.client.force_login(recepcao)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.client.get(reverse('cadastros:importar_modelo')).status_code, 403)

@@ -1,10 +1,11 @@
 import datetime
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import HttpResponse
 from django.template import Context, Template
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.views import View
 
@@ -91,16 +92,42 @@ class MenuTests(TestCase):
 
     def test_administrador_staff_ve_administracao(self):
         admin = criar_usuario(Perfil.ADMINISTRADOR, is_staff=True)
-        self.assertEqual(self.rotulos(admin), ['Início', 'Usuários', 'Auditoria', 'Administração'])
+        self.assertEqual(
+            self.rotulos(admin), ['Início', 'Importar cadastros', 'Usuários', 'Auditoria', 'Administração']
+        )
 
     def test_administrador_sem_staff_nao_ve_administracao(self):
         self.assertNotIn('Administração', self.rotulos(criar_usuario(Perfil.ADMINISTRADOR)))
 
     def test_outros_perfis_nao_veem_administracao(self):
         esperados = {
-            Perfil.RECEPCAO: ['Início', 'Recepção', 'Agenda', 'Fila', 'Tutores', 'Animais'],
-            Perfil.VETERINARIO: ['Início', 'Agenda', 'Triagem', 'Fila', 'Consultório', 'Exames', 'Tutores', 'Animais'],
-            Perfil.TUTOR: ['Início'],
+            Perfil.RECEPCAO: [
+                'Início',
+                'Recepção',
+                'Agenda',
+                'Fila',
+                'Vacinas',
+                'Escala',
+                'Tutores',
+                'Animais',
+                'Solicitações LGPD',
+            ],
+            Perfil.VETERINARIO: [
+                'Início',
+                'Agenda',
+                'Triagem',
+                'Fila',
+                'Consultório',
+                'Exames',
+                'Internação',
+                'Vacinas',
+                'Histórico clínico',
+                'Escala',
+                'Tutores',
+                'Animais',
+                'Dados para pesquisa',
+            ],
+            Perfil.TUTOR: ['Início', 'Meus animais', 'Meus dados'],
         }
         for perfil, rotulos in esperados.items():
             with self.subTest(perfil=perfil):
@@ -129,7 +156,8 @@ class InicioTests(TestCase):
 
     def test_perfil_sem_modulos_ve_aviso(self):
         self.client.force_login(criar_usuario(Perfil.TUTOR))
-        self.assertContains(self.client.get(reverse('core:inicio')), 'Nenhum módulo disponível')
+        with mock.patch('core.menu.ITENS_MENU', ()):
+            self.assertContains(self.client.get(reverse('core:inicio')), 'Nenhum módulo disponível')
 
     def test_administrador_ve_atalho_de_administracao(self):
         self.client.force_login(criar_usuario(Perfil.ADMINISTRADOR, is_staff=True))

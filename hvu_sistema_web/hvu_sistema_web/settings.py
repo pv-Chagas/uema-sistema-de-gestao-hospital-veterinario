@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'escalas',
     'portal',
     'relatorios',
+    'pesquisa',
 ]
 
 MIDDLEWARE = [

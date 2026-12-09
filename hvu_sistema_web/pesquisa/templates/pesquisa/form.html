@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Pedir dados para pesquisa{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'pesquisa:lista' %}">← Dados para pesquisa</a></p>
+  <h1>Pedir dados para pesquisa</h1>
+  <p class="subtitulo">Uma linha por atendimento no período: espécie, raça, sexo, idade, sinais vitais da triagem, gravidade, diagnóstico, exames, procedimentos e internação.</p>
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="acoes"><button type="submit" class="botao">Enviar à direção</button></div>
+  </form>
+{% endblock %}
