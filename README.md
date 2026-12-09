@@ -90,6 +90,8 @@ coverage report --rcfile=../pyproject.toml
 
 * **Especificação de Requisitos e Modelagem (Google Docs):** [Acessar Documento](https://docs.google.com/document/d/1UVs-dYqFcXIGaVfowPNE-BEyQNOiDCd8h1k6qIecHkg/edit?usp=sharing)
 * **Diagramas UML:** Disponíveis na pasta `/docs/uml` deste repositório.
+* **Implantação:** [docs/IMPLANTACAO.md](docs/IMPLANTACAO.md) – produção, backup diário e teste de restauração.
+* **Qualidade:** [docs/QUALIDADE.md](docs/QUALIDADE.md) – teste de carga, compatibilidade de navegadores e roteiro de usabilidade (SUS).
 
 ## 👥 Colaboradores
 

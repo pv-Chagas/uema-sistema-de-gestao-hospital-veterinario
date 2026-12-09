@@ -40,6 +40,24 @@ if not DEBUG and SECRET_KEY == _CHAVE_DESENVOLVIMENTO:
     raise ImproperlyConfigured('Defina DJANGO_SECRET_KEY ao rodar com DJANGO_DEBUG desligado.')
 
 ALLOWED_HOSTS = env_lista('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+CSRF_TRUSTED_ORIGINS = env_lista('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+# Produção (RNF02): HTTPS obrigatório, cookies só por HTTPS e HSTS. Ligado automaticamente com DEBUG desligado.
+if not DEBUG:
+    SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', padrao=True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('DJANGO_HSTS_SUBDOMINIOS', padrao=False)
+    SECURE_HSTS_PRELOAD = False
+    # Subdomínios e preload ficam desligados de propósito: nem todo *.uema.br é servido por HTTPS.
+    SILENCED_SYSTEM_CHECKS = ['security.W021'] + ([] if SECURE_HSTS_INCLUDE_SUBDOMAINS else ['security.W005'])
+    SECURE_REFERRER_POLICY = 'same-origin'
+    # Atrás de proxy reverso (nginx) que termina o HTTPS e envia X-Forwarded-Proto
+    if env_bool('DJANGO_ATRAS_DE_PROXY'):
+        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_HTTPONLY = True
+X_FRAME_OPTIONS = 'DENY'
 
 
 # Application definition
@@ -238,3 +256,12 @@ else:
         },
     }
 
+
+# Registro de erros (RNF12): avisos e erros vão para a saída padrão, coletada pelo serviço (systemd/docker).
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'padrao': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'}},
+    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'padrao'}},
+    'root': {'handlers': ['console'], 'level': os.environ.get('DJANGO_LOG_LEVEL', 'WARNING')},
+}
