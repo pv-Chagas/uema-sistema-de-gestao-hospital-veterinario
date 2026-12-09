@@ -1,0 +1,9 @@
+{% if form.errors %}
+  <div class="erros-formulario" role="alert">
+    {% if form.non_field_errors %}
+      {% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}
+    {% else %}
+      <p>Corrija os campos destacados abaixo.</p>
+    {% endif %}
+  </div>
+{% endif %}

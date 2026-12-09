@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Tutores e animais{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Tutores e animais</h1>
+    {% if pode_editar %}<a class="botao" href="{% url 'cadastros:tutor_novo' %}">Novo tutor</a>{% endif %}
+  </div>
+
+  <form method="get" class="filtros" role="search" aria-label="Buscar tutores">
+    {% for campo in filtro %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="filtros__acoes">
+      <button type="submit" class="botao">Buscar</button>
+      <a class="botao botao--contorno" href="{% url 'cadastros:tutores' %}">Limpar</a>
+    </div>
+  </form>
+
+  {% if tutores %}
+    <table class="tabela">
+      <caption class="sr-only">Lista de tutores</caption>
+      <thead>
+        <tr><th scope="col">Nome</th><th scope="col">CPF</th><th scope="col">Telefone</th><th scope="col">Animais</th></tr>
+      </thead>
+      <tbody>
+        {% for t in tutores %}
+          <tr>
+            <td data-rotulo="Nome"><a href="{% url 'cadastros:tutor_detalhe' t.pk %}">{{ t.nome }}</a></td>
+            <td data-rotulo="CPF">{{ t.cpf_formatado }}</td>
+            <td data-rotulo="Telefone">{{ t.telefone }}</td>
+            <td data-rotulo="Animais">{{ t.total_animais }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% include 'core/_paginacao.html' %}
+  {% else %}
+    <p class="vazio">Nenhum tutor encontrado.</p>
+  {% endif %}
+{% endblock %}
