@@ -7,5 +7,6 @@ urlpatterns = [
     path('', include('core.urls')),
     path('contas/', include('contas.urls')),
     path('auditoria/', include('auditoria.urls')),
+    path('cadastros/', include('cadastros.urls')),
     path('admin/', admin.site.urls),
 ]

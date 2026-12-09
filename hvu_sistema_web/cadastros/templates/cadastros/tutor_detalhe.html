@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{{ tutor.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'cadastros:tutores' %}">← Tutores e animais</a></p>
+  <div class="cabecalho-pagina">
+    <h1>{{ tutor.nome }}</h1>
+    {% if tutor.consentimento_lgpd %}<span class="selo selo--ok">Consentimento LGPD</span>{% else %}<span class="selo selo--inativo">Sem consentimento LGPD</span>{% endif %}
+  </div>
+
+  <dl class="dados">
+    <div><dt>CPF</dt><dd>{{ tutor.cpf_formatado }}</dd></div>
+    <div><dt>Telefone</dt><dd>{{ tutor.telefone }}</dd></div>
+    <div><dt>E-mail</dt><dd>{{ tutor.email|default:"—" }}</dd></div>
+    <div><dt>Endereço</dt><dd>{{ tutor.endereco }}</dd></div>
+    <div><dt>Consentimento em</dt><dd>{% if tutor.data_consentimento %}<time datetime="{{ tutor.data_consentimento|date:'c' }}">{{ tutor.data_consentimento|date:"SHORT_DATETIME_FORMAT" }}</time>{% else %}—{% endif %}</dd></div>
+  </dl>
+
+  {% if pode_editar %}
+    <div class="acoes">
+      <a class="botao" href="{% url 'cadastros:tutor_editar' tutor.pk %}">Editar tutor</a>
+      <a class="botao botao--contorno" href="{% url 'cadastros:animal_novo' tutor.pk %}">Novo animal</a>
+    </div>
+  {% endif %}
+
+  <h2>Animais</h2>
+  {% if animais %}
+    <table class="tabela">
+      <caption class="sr-only">Animais de {{ tutor.nome }}</caption>
+      <thead>
+        <tr><th scope="col">Nome</th><th scope="col">Espécie</th><th scope="col">Raça</th><th scope="col">Sexo</th><th scope="col">Nascimento</th><th scope="col">Peso (kg)</th><th scope="col">Castrado</th>{% if pode_editar %}<th scope="col"><span class="sr-only">Ações</span></th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for a in animais %}
+          <tr>
+            <td data-rotulo="Nome">{{ a.nome }}</td>
+            <td data-rotulo="Espécie">{{ a.especie }}</td>
+            <td data-rotulo="Raça">{{ a.raca|default:"—" }}</td>
+            <td data-rotulo="Sexo">{{ a.get_sexo_display }}</td>
+            <td data-rotulo="Nascimento">{{ a.data_nascimento|date|default:"—" }}</td>
+            <td data-rotulo="Peso (kg)">{{ a.peso|default:"—" }}</td>
+            <td data-rotulo="Castrado">{{ a.castrado|yesno:"Sim,Não" }}</td>
+            {% if pode_editar %}<td data-rotulo="Ações"><a href="{% url 'cadastros:animal_editar' tutor.pk a.pk %}">Editar<span class="sr-only"> {{ a.nome }}</span></a></td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhum animal cadastrado para este tutor.</p>
+  {% endif %}
+{% endblock %}

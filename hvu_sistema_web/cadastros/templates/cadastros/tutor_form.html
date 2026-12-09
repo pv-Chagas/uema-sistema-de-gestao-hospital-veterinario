@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{% if tutor %}Editar tutor{% else %}Novo tutor{% endif %}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% if tutor %}{% url 'cadastros:tutor_detalhe' tutor.pk %}{% else %}{% url 'cadastros:tutores' %}{% endif %}">← Voltar</a></p>
+  <h1>{% if tutor %}Editar {{ tutor.nome }}{% else %}Novo tutor{% endif %}</h1>
+  <p class="subtitulo">Campos com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.</p>
+
+  <form method="post" class="formulario formulario--largo" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+
+    <fieldset>
+      <legend>Dados do tutor</legend>
+      <div class="grade">
+        {% include 'core/_campo.html' with campo=form.nome %}
+        {% include 'core/_campo.html' with campo=form.cpf %}
+        {% include 'core/_campo.html' with campo=form.telefone %}
+        {% include 'core/_campo.html' with campo=form.email %}
+        {% include 'core/_campo.html' with campo=form.endereco %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Consentimento LGPD</legend>
+      {% include 'core/_campo.html' with campo=form.consentimento_lgpd %}
+      {% if tutor.data_consentimento %}
+        <p class="texto-suave">Consentimento registrado em <time datetime="{{ tutor.data_consentimento|date:'c' }}">{{ tutor.data_consentimento|date:"SHORT_DATETIME_FORMAT" }}</time>.</p>
+      {% endif %}
+    </fieldset>
+
+    <div class="acoes">
+      <button type="submit" class="botao">Salvar</button>
+    </div>
+  </form>
+{% endblock %}
