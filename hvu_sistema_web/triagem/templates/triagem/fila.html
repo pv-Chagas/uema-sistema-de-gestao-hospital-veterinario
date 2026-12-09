@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block titulo %}Fila de atendimento{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'triagem/js/fila.js' %}" defer></script>
+{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Fila de atendimento</h1>
+    {% if pode_triar %}<a class="botao" href="{% url 'triagem:aguardando' %}">Triagem{% if total_aguardando_triagem %} ({{ total_aguardando_triagem }}){% endif %}</a>{% endif %}
+  </div>
+  <p class="subtitulo">Ordem: gravidade (emergência primeiro) e, no mesmo nível, ordem de chegada. Atualiza a cada {{ intervalo_atualizacao }} segundos.</p>
+
+  <form method="get" class="filtros filtros--linha" aria-label="Filtrar fila por turno">
+    {% for campo in filtro %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="filtros__acoes"><button type="submit" class="botao">Filtrar</button></div>
+  </form>
+
+  <div id="fila" aria-live="polite" data-url="{{ url_parcial }}" data-intervalo="{{ intervalo_atualizacao }}">
+    {% include 'triagem/_fila.html' %}
+  </div>
+{% endblock %}

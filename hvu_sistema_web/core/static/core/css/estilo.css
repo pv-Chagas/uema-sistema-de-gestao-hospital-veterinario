@@ -162,7 +162,7 @@ h2 { font-size: 1.2rem; margin: 1.5rem 0 .75rem; }
 
 /* Formulários (RNF06: rótulos visíveis e mensagens de erro associadas) */
 .formulario { display: grid; gap: 1rem; }
-.campo { display: grid; gap: .35rem; }
+.campo { display: grid; gap: .35rem; align-content: start; }
 .campo label { font-weight: 600; }
 .campo input, .campo select, .campo textarea {
   width: 100%;
@@ -369,4 +369,71 @@ legend { padding: 0 .5rem; font-weight: 700; }
   .tabela th { background: var(--cor-primaria-clara); }
   .tabela tbody tr { background: var(--cor-superficie); }
   .tabela td::before { content: none; }
+}
+
+/* ---------- Caixas de seleção e cadastros (Etapa 2) ---------- */
+
+.campo--caixa { grid-template-columns: auto 1fr; align-items: start; column-gap: .75rem; }
+.campo--caixa input[type="checkbox"] { width: 1.5rem; min-height: 1.5rem; height: 1.5rem; margin: .1rem 0 0; accent-color: var(--cor-primaria); }
+.campo--caixa label { font-weight: 600; }
+.campo--caixa .campo__ajuda, .campo--caixa .campo__erro { grid-column: 2; }
+
+.aviso-lgpd {
+  padding: .75rem 1rem;
+  border-left: 4px solid var(--cor-primaria);
+  background: var(--cor-primaria-clara);
+  border-radius: var(--raio);
+}
+
+.secao-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.secao-cabecalho h2 { margin: 1.5rem 0 .75rem; }
+
+fieldset[hidden] { display: none; }
+
+/* ---------- Recepção e agenda (Etapa 3) ---------- */
+
+.acoes--compactas { margin: 0; }
+.selo--status { color: var(--cor-primaria-escura); background: var(--cor-primaria-clara); }
+.linha-inativa td { color: var(--cor-texto-suave); }
+.tabela form { margin: 0; }
+
+/* ---------- Triagem e fila (Etapa 4) ---------- */
+
+.campo--opcoes { border: 0; padding: 0; margin: 0; background: none; }
+.campo--opcoes legend { padding: 0; margin-bottom: .35rem; font-weight: 600; }
+.opcoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem .9rem;
+  font-weight: 600;
+  background: var(--cor-superficie);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+.opcao input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--cor-primaria); }
+.opcao:has(input:checked) { border-color: var(--cor-primaria); background: var(--cor-primaria-clara); }
+.opcao--emergencia:has(input:checked) { border-color: #b42318; background: #fdecea; }
+.opcao--urgente:has(input:checked) { border-color: #b54708; background: #fff4e5; }
+
+/* Gravidade: cor + texto (nunca só cor – RNF06) */
+.gravidade { display: inline-block; padding: .15rem .6rem; font-size: .85rem; font-weight: 700; border-radius: 999px; }
+.gravidade--emergencia { color: #fff; background: #b42318; }
+.gravidade--urgente { color: #fff; background: #b54708; }
+.gravidade--pouco_urgente { color: #7a2e0e; background: #fef0c7; }
+.gravidade--nao_urgente { color: #1849a9; background: #eff8ff; }
+.texto-emergencia { color: #b42318; }
+
+.fila__resumo { margin: 0 0 1rem; }
+.tabela--fila .fila__linha--emergencia td:first-child { border-left: 4px solid #b42318; }
+
+.filtros--linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+.filtros--linha .filtros__acoes { padding-top: 0; }
+
+@media (min-width: 768px) {
+  .grade--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabela--fila tr.fila__linha--emergencia td { background: #fdecea; }
 }

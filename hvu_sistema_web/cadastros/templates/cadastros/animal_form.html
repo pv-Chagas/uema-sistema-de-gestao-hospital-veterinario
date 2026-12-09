@@ -3,14 +3,13 @@
 {% block titulo %}{% if animal %}Editar animal{% else %}Novo animal{% endif %}{% endblock %}
 
 {% block conteudo %}
-  <p><a href="{% url 'cadastros:tutor_detalhe' tutor.pk %}">← {{ tutor.nome }}</a></p>
+  <p><a href="{% if animal %}{% url 'cadastros:animal_detalhe' animal.pk %}{% else %}{% url 'cadastros:tutor_detalhe' tutor.pk %}{% endif %}">← Voltar</a></p>
   <h1>{% if animal %}Editar {{ animal.nome }}{% else %}Novo animal{% endif %}</h1>
-  <p class="subtitulo">Tutor: <a href="{% url 'cadastros:tutor_detalhe' tutor.pk %}">{{ tutor.nome }}</a> · Campos com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.</p>
+  <p class="subtitulo">Tutor: <strong>{{ tutor.nome }}</strong> · CPF {{ tutor.cpf_mascarado }}</p>
 
   <form method="post" class="formulario formulario--largo" novalidate>
     {% csrf_token %}
     {% include 'core/_erros_formulario.html' %}
-
     <fieldset>
       <legend>Dados do animal</legend>
       <div class="grade">
@@ -20,12 +19,9 @@
         {% include 'core/_campo.html' with campo=form.sexo %}
         {% include 'core/_campo.html' with campo=form.data_nascimento %}
         {% include 'core/_campo.html' with campo=form.peso %}
-        {% include 'core/_campo.html' with campo=form.castrado %}
       </div>
+      {% include 'core/_campo.html' with campo=form.castrado %}
     </fieldset>
-
-    <div class="acoes">
-      <button type="submit" class="botao">Salvar</button>
-    </div>
+    <div class="acoes"><button type="submit" class="botao">Salvar</button></div>
   </form>
 {% endblock %}

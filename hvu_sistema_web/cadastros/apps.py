@@ -4,10 +4,9 @@ from django.apps import AppConfig
 class CadastrosConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'cadastros'
-    verbose_name = 'Cadastros'
+    verbose_name = 'Tutores e animais'
 
     def ready(self):
-        # RF24 – registra criação, alteração e exclusão de tutores e animais
         from auditoria.registro import auditar
 
         from .models import Animal, Tutor

@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{% if acao == 'chegada' %}Registrar chegada{% else %}Agendar consulta{% endif %}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'recepcao:painel' %}">← Recepção</a></p>
+  <h1>{% if acao == 'chegada' %}Chegada sem agendamento{% else %}Agendar consulta{% endif %}</h1>
+  <p class="subtitulo">Busque o animal pelo nome dele ou pelo nome/CPF do tutor.</p>
+
+  <form method="get" class="filtros" role="search" aria-label="Buscar animal">
+    <div class="campo">
+      <label for="id_q">Buscar</label>
+      <input type="search" name="q" id="id_q" value="{{ termo }}" autofocus>
+    </div>
+    <div class="filtros__acoes"><button type="submit" class="botao">Buscar</button></div>
+  </form>
+
+  {% if termo %}
+    {% if animais %}
+      <table class="tabela">
+        <caption class="sr-only">Animais encontrados</caption>
+        <thead><tr><th scope="col">Animal</th><th scope="col">Espécie</th><th scope="col">Tutor</th><th scope="col"><span class="sr-only">Ação</span></th></tr></thead>
+        <tbody>
+          {% for a in animais %}
+            <tr>
+              <td data-rotulo="Animal">{{ a.nome }}</td>
+              <td data-rotulo="Espécie">{{ a.get_especie_display }}</td>
+              <td data-rotulo="Tutor">{{ a.tutor.nome }} <span class="texto-suave">{{ a.tutor.cpf_mascarado }}</span></td>
+              <td data-rotulo="Ação">
+                {% if acao == 'chegada' %}
+                  <form method="post" action="{% url 'recepcao:chegada' a.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="botao">Registrar chegada</button>
+                  </form>
+                {% else %}
+                  <a class="botao" href="{% url 'recepcao:agendamento_novo' a.pk %}">Agendar</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% include 'core/_paginacao.html' %}
+    {% else %}
+      <p class="vazio">Nenhum animal encontrado. <a href="{% url 'cadastros:tutor_novo' %}">Cadastrar tutor e animal</a></p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

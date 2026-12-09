@@ -7,7 +7,10 @@ from dataclasses import dataclass
 
 from django.urls import reverse
 
-from contas.models import PERFIS_PROFISSIONAIS, Perfil
+from cadastros.permissoes import PERFIS_CONSULTA as PERFIS_CADASTROS
+from contas.models import Perfil
+from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
+from triagem.permissoes import PERFIS_FILA, PERFIS_TRIAGEM
 
 TODOS_OS_PERFIS = tuple(Perfil.values)
 
@@ -29,10 +32,40 @@ class ItemMenu:
 ITENS_MENU = (
     ItemMenu('Início', 'core:inicio'),
     ItemMenu(
-        'Tutores e animais',
+        'Recepção',
+        'recepcao:painel',
+        perfis=PERFIS_RECEPCAO,
+        descricao='Consultas do dia, chegadas e atendimentos aguardando triagem.',
+    ),
+    ItemMenu(
+        'Agenda',
+        'recepcao:agenda',
+        perfis=PERFIS_AGENDA,
+        descricao='Agendar, remarcar e cancelar consultas.',
+    ),
+    ItemMenu(
+        'Triagem',
+        'triagem:aguardando',
+        perfis=PERFIS_TRIAGEM,
+        descricao='Animais que chegaram e aguardam triagem.',
+    ),
+    ItemMenu(
+        'Fila',
+        'triagem:fila',
+        perfis=PERFIS_FILA,
+        descricao='Fila por gravidade e ordem de chegada, atualizada automaticamente.',
+    ),
+    ItemMenu(
+        'Tutores',
         'cadastros:tutores',
-        perfis=(*PERFIS_PROFISSIONAIS, Perfil.ADMINISTRADOR),
-        descricao='Cadastro e consulta de tutores e seus animais.',
+        perfis=PERFIS_CADASTROS,
+        descricao='Cadastro de tutores, com consentimento LGPD.',
+    ),
+    ItemMenu(
+        'Animais',
+        'cadastros:animais',
+        perfis=PERFIS_CADASTROS,
+        descricao='Pacientes do hospital e seus tutores.',
     ),
     ItemMenu(
         'Usuários',
@@ -57,12 +90,20 @@ ITENS_MENU = (
 
 
 def itens_para(usuario, caminho_atual=''):
-    """Lista de dicionários prontos para o template, apenas com o que o perfil pode usar."""
+    """Lista de dicionários prontos para o template, apenas com o que o perfil pode usar.
+
+    Só o item com o endereço mais específico que contém a página atual fica marcado como ativo
+    (ex.: em ``/triagem/fila/`` o ativo é "Fila", não "Triagem").
+    """
     itens = []
     for item in ITENS_MENU:
         if not item.visivel_para(usuario):
             continue
         url = reverse(item.url_name)
-        ativo = caminho_atual == url if url == '/' else caminho_atual.startswith(url)
-        itens.append({'rotulo': item.rotulo, 'url': url, 'descricao': item.descricao, 'ativo': ativo})
+        itens.append({'rotulo': item.rotulo, 'url': url, 'descricao': item.descricao, 'ativo': False})
+    candidatos = [
+        i for i in itens if (caminho_atual == i['url'] if i['url'] == '/' else caminho_atual.startswith(i['url']))
+    ]
+    if candidatos:
+        max(candidatos, key=lambda i: len(i['url']))['ativo'] = True
     return itens

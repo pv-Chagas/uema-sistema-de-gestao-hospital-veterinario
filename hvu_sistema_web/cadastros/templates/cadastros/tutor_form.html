@@ -12,26 +12,31 @@
     {% include 'core/_erros_formulario.html' %}
 
     <fieldset>
-      <legend>Dados do tutor</legend>
+      <legend>Dados pessoais</legend>
       <div class="grade">
         {% include 'core/_campo.html' with campo=form.nome %}
         {% include 'core/_campo.html' with campo=form.cpf %}
         {% include 'core/_campo.html' with campo=form.telefone %}
         {% include 'core/_campo.html' with campo=form.email %}
-        {% include 'core/_campo.html' with campo=form.endereco %}
       </div>
+      {% include 'core/_campo.html' with campo=form.endereco %}
     </fieldset>
 
     <fieldset>
-      <legend>Consentimento LGPD</legend>
-      {% include 'core/_campo.html' with campo=form.consentimento_lgpd %}
-      {% if tutor.data_consentimento %}
-        <p class="texto-suave">Consentimento registrado em <time datetime="{{ tutor.data_consentimento|date:'c' }}">{{ tutor.data_consentimento|date:"SHORT_DATETIME_FORMAT" }}</time>.</p>
-      {% endif %}
+      <legend>Portal do tutor</legend>
+      {% include 'core/_campo.html' with campo=form.usuario %}
     </fieldset>
 
-    <div class="acoes">
-      <button type="submit" class="botao">Salvar</button>
-    </div>
+    {% if form.consentimento %}
+      <fieldset>
+        <legend>Consentimento (LGPD)</legend>
+        <p class="campo__ajuda">Os dados serão usados apenas para o atendimento do animal e a gestão do hospital. Confirme que o tutor foi informado e concordou.</p>
+        {% include 'core/_campo.html' with campo=form.consentimento %}
+      </fieldset>
+    {% else %}
+      <p class="aviso-lgpd">Consentimento LGPD registrado em {{ tutor.data_consentimento|date:"SHORT_DATETIME_FORMAT"|default:"—" }}.</p>
+    {% endif %}
+
+    <div class="acoes"><button type="submit" class="botao">Salvar</button></div>
   </form>
 {% endblock %}

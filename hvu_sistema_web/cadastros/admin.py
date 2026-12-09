@@ -4,28 +4,22 @@ from .models import Animal, Tutor
 
 
 class AnimalInline(admin.TabularInline):
-    """Permite cadastrar os animais na mesma tela do tutor."""
-
     model = Animal
-    extra = 1
+    extra = 0
+    fields = ['nome', 'especie', 'raca', 'sexo', 'data_nascimento', 'peso', 'castrado']
 
 
 @admin.register(Tutor)
 class TutorAdmin(admin.ModelAdmin):
-    list_display = ['nome', 'cpf_formatado', 'telefone', 'email', 'consentimento_lgpd']
+    list_display = ['nome', 'cpf_mascarado', 'telefone_formatado', 'consentimento_lgpd', 'data_consentimento']
     search_fields = ['nome', 'cpf', 'email']
-    list_filter = ['consentimento_lgpd']
-    readonly_fields = ['data_consentimento']
+    readonly_fields = ['consentimento_lgpd', 'data_consentimento', 'criado_em', 'atualizado_em']
     inlines = [AnimalInline]
-
-    @admin.display(description='CPF')
-    def cpf_formatado(self, obj):
-        return obj.cpf_formatado
 
 
 @admin.register(Animal)
 class AnimalAdmin(admin.ModelAdmin):
     list_display = ['nome', 'especie', 'raca', 'sexo', 'tutor']
-    search_fields = ['nome', 'tutor__nome', 'tutor__cpf']
     list_filter = ['especie', 'sexo', 'castrado']
+    search_fields = ['nome', 'tutor__nome', 'tutor__cpf']
     autocomplete_fields = ['tutor']

@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Triagem{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Aguardando triagem</h1>
+    <a class="botao botao--contorno" href="{% url 'triagem:fila' %}">Ver fila</a>
+  </div>
+  <p class="subtitulo">Todo animal passa pela triagem antes de entrar na fila de atendimento (RN03).</p>
+
+  {% if atendimentos %}
+    <table class="tabela">
+      <caption class="sr-only">Animais aguardando triagem, por ordem de chegada</caption>
+      <thead><tr><th scope="col">Chegada</th><th scope="col">Animal</th><th scope="col">Tutor</th><th scope="col">Observação da recepção</th><th scope="col"><span class="sr-only">Ação</span></th></tr></thead>
+      <tbody>
+        {% for at in atendimentos %}
+          <tr>
+            <td data-rotulo="Chegada">{{ at.data_hora_chegada|time:"H:i" }} <span class="texto-suave">({{ at.minutos_de_espera }} min)</span></td>
+            <td data-rotulo="Animal">{{ at.animal.nome }} <span class="texto-suave">({{ at.animal.get_especie_display }})</span></td>
+            <td data-rotulo="Tutor">{{ at.animal.tutor.nome }}</td>
+            <td data-rotulo="Observação">{{ at.observacao|default:"—" }}</td>
+            <td data-rotulo="Ação"><a class="botao" href="{% url 'triagem:triar' at.pk %}">Triar</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhum animal aguardando triagem.</p>
+  {% endif %}
+{% endblock %}

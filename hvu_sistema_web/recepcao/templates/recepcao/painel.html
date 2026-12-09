@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Recepção{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Recepção · {{ hoje|date }}</h1>
+    <div class="acoes acoes--compactas">
+      <a class="botao" href="{% url 'recepcao:chegada_escolher' %}">Chegada sem agendamento</a>
+      <a class="botao botao--contorno" href="{% url 'recepcao:agendamento_escolher' %}">Agendar consulta</a>
+    </div>
+  </div>
+
+  <h2>Consultas agendadas para hoje</h2>
+  {% if agendamentos %}
+    <table class="tabela">
+      <caption class="sr-only">Consultas agendadas para hoje, aguardando chegada</caption>
+      <thead><tr><th scope="col">Horário</th><th scope="col">Animal</th><th scope="col">Tutor</th><th scope="col">Veterinário</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+      <tbody>
+        {% for ag in agendamentos %}
+          <tr>
+            <td data-rotulo="Horário">{{ ag.data_hora|time:"H:i" }}</td>
+            <td data-rotulo="Animal"><a href="{% url 'cadastros:animal_detalhe' ag.animal_id %}">{{ ag.animal.nome }}</a> <span class="texto-suave">({{ ag.animal.get_especie_display }})</span></td>
+            <td data-rotulo="Tutor">{{ ag.animal.tutor.nome }}</td>
+            <td data-rotulo="Veterinário">{{ ag.veterinario.nome_exibicao }}</td>
+            <td data-rotulo="Ações">
+              <form method="post" action="{% url 'recepcao:chegada' ag.animal_id %}">
+                {% csrf_token %}
+                <input type="hidden" name="agendamento" value="{{ ag.pk }}">
+                <button type="submit" class="botao">Registrar chegada</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhuma consulta aguardando chegada hoje.</p>
+  {% endif %}
+
+  <h2>Chegadas de hoje</h2>
+  {% if atendimentos %}
+    <table class="tabela">
+      <caption class="sr-only">Atendimentos abertos hoje</caption>
+      <thead><tr><th scope="col">Chegada</th><th scope="col">Animal</th><th scope="col">Tutor</th><th scope="col">Origem</th><th scope="col">Situação</th></tr></thead>
+      <tbody>
+        {% for at in atendimentos %}
+          <tr>
+            <td data-rotulo="Chegada">{{ at.data_hora_chegada|time:"H:i" }}</td>
+            <td data-rotulo="Animal"><a href="{% url 'cadastros:animal_detalhe' at.animal_id %}">{{ at.animal.nome }}</a></td>
+            <td data-rotulo="Tutor">{{ at.animal.tutor.nome }}</td>
+            <td data-rotulo="Origem">{% if at.agendamento_id %}Agendado ({{ at.agendamento.data_hora|time:"H:i" }}){% else %}Espontânea{% endif %}</td>
+            <td data-rotulo="Situação"><span class="selo selo--status">{{ at.get_status_display }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhuma chegada registrada hoje.</p>
+  {% endif %}
+{% endblock %}

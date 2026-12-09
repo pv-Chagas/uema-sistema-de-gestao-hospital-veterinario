@@ -10,5 +10,7 @@ urlpatterns = [
     path('tutores/<int:pk>/', views.TutorDetailView.as_view(), name='tutor_detalhe'),
     path('tutores/<int:pk>/editar/', views.TutorUpdateView.as_view(), name='tutor_editar'),
     path('tutores/<int:tutor_pk>/animais/novo/', views.AnimalCreateView.as_view(), name='animal_novo'),
-    path('tutores/<int:tutor_pk>/animais/<int:pk>/editar/', views.AnimalUpdateView.as_view(), name='animal_editar'),
+    path('animais/', views.AnimalListView.as_view(), name='animais'),
+    path('animais/<int:pk>/', views.AnimalDetailView.as_view(), name='animal_detalhe'),
+    path('animais/<int:pk>/editar/', views.AnimalUpdateView.as_view(), name='animal_editar'),
 ]

@@ -1,6 +1,7 @@
 from django.views.generic import ListView
 
 from contas.models import Perfil
+from core.horario import intervalo_do_dia
 from core.permissoes import PerfilRequeridoMixin
 
 from .forms import FiltroAuditoriaForm
@@ -27,9 +28,9 @@ class AuditoriaListView(PerfilRequeridoMixin, ListView):
             if dados['entidade']:
                 registros = registros.filter(entidade__icontains=dados['entidade'].strip())
             if dados['inicio']:
-                registros = registros.filter(data_hora__date__gte=dados['inicio'])
+                registros = registros.filter(data_hora__gte=intervalo_do_dia(dados['inicio'])[0])
             if dados['fim']:
-                registros = registros.filter(data_hora__date__lte=dados['fim'])
+                registros = registros.filter(data_hora__lt=intervalo_do_dia(dados['fim'])[1])
         return registros
 
     def get_context_data(self, **kwargs):

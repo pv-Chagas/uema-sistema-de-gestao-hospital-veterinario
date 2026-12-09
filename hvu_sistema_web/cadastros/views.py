@@ -1,5 +1,3 @@
-from functools import cached_property
-
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
@@ -7,18 +5,15 @@ from django.urls import reverse
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from auditoria.servicos import AuditarAcessoMixin
-from contas.models import PERFIS_PROFISSIONAIS, Perfil
 from core.permissoes import PerfilRequeridoMixin, usuario_tem_perfil
 
-from .forms import AnimalForm, FiltroTutoresForm, TutorForm
+from .forms import AnimalForm, BuscaForm, FiltroAnimaisForm, TutorForm
 from .models import Animal, Tutor
-from .validators import somente_digitos
-
-PERFIS_CONSULTA = (*PERFIS_PROFISSIONAIS, Perfil.ADMINISTRADOR)
-PERFIS_EDICAO = (Perfil.RECEPCAO, Perfil.ADMINISTRADOR)
+from .permissoes import PERFIS_CONSULTA, PERFIS_EDICAO
+from .validadores import somente_digitos
 
 
-class ConsultaCadastrosMixin(PerfilRequeridoMixin):
+class ConsultaMixin(PerfilRequeridoMixin):
     perfis_permitidos = PERFIS_CONSULTA
 
     def get_context_data(self, **kwargs):
@@ -26,55 +21,65 @@ class ConsultaCadastrosMixin(PerfilRequeridoMixin):
         return super().get_context_data(pode_editar=pode_editar, **kwargs)
 
 
-class EdicaoCadastrosMixin(PerfilRequeridoMixin):
+class EdicaoMixin(ConsultaMixin):
     perfis_permitidos = PERFIS_EDICAO
 
 
-class TutorListView(ConsultaCadastrosMixin, ListView):
+def filtrar_por_nome_ou_cpf(queryset, termo, prefixo=''):
+    termo = (termo or '').strip()
+    if not termo:
+        return queryset
+    filtro = Q(**{f'{prefixo}nome__icontains': termo})
+    digitos = somente_digitos(termo)
+    if len(digitos) >= 3:
+        filtro |= Q(**{f'{prefixo}cpf__contains': digitos})
+    return queryset.filter(filtro)
+
+
+# Tutores – RF03, RF05
+
+
+class TutorListView(ConsultaMixin, ListView):
     template_name = 'cadastros/tutor_lista.html'
     context_object_name = 'tutores'
     paginate_by = 20
 
     def get_queryset(self):
-        tutores = Tutor.objects.annotate(total_animais=Count('animais')).order_by('nome', 'pk')
-        self.filtro = FiltroTutoresForm(self.request.GET or None)
-        if self.filtro.is_valid() and self.filtro.cleaned_data['q'].strip():
-            termo = self.filtro.cleaned_data['q'].strip()
-            condicao = Q(nome__icontains=termo)
-            digitos = somente_digitos(termo)
-            if digitos:
-                condicao |= Q(cpf__contains=digitos)
-            tutores = tutores.filter(condicao)
+        self.busca = BuscaForm(self.request.GET or None, ajuda='Nome ou CPF do tutor.')
+        # order_by explícito: consultas com GROUP BY não usam o Meta.ordering
+        tutores = Tutor.objects.annotate(total_animais=Count('animais')).order_by('nome')
+        if self.busca.is_valid():
+            tutores = filtrar_por_nome_ou_cpf(tutores, self.busca.cleaned_data['q'])
         return tutores
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(filtro=self.filtro, **kwargs)
+        return super().get_context_data(busca=self.busca, **kwargs)
 
 
-class TutorDetailView(ConsultaCadastrosMixin, AuditarAcessoMixin, DetailView):
+class TutorDetailView(ConsultaMixin, AuditarAcessoMixin, DetailView):
     model = Tutor
     template_name = 'cadastros/tutor_detalhe.html'
     context_object_name = 'tutor'
 
-    def get_context_data(self, **kwargs):
-        return super().get_context_data(animais=self.object.animais.all(), **kwargs)
+    def get_queryset(self):
+        return Tutor.objects.select_related('usuario').prefetch_related('animais')
 
 
-class TutorCreateView(EdicaoCadastrosMixin, CreateView):
+class TutorCreateView(EdicaoMixin, CreateView):
     model = Tutor
     form_class = TutorForm
     template_name = 'cadastros/tutor_form.html'
 
     def form_valid(self, form):
         resposta = super().form_valid(form)
-        messages.success(self.request, f'Tutor {self.object.nome} cadastrado.')
+        messages.success(self.request, f'Tutor {self.object.nome} cadastrado. Agora cadastre o animal.')
         return resposta
 
     def get_success_url(self):
-        return reverse('cadastros:tutor_detalhe', args=[self.object.pk])
+        return reverse('cadastros:animal_novo', args=[self.object.pk])
 
 
-class TutorUpdateView(EdicaoCadastrosMixin, AuditarAcessoMixin, UpdateView):
+class TutorUpdateView(EdicaoMixin, AuditarAcessoMixin, UpdateView):
     model = Tutor
     form_class = TutorForm
     template_name = 'cadastros/tutor_form.html'
@@ -89,37 +94,88 @@ class TutorUpdateView(EdicaoCadastrosMixin, AuditarAcessoMixin, UpdateView):
         return reverse('cadastros:tutor_detalhe', args=[self.object.pk])
 
 
-class AnimalDoTutorMixin(EdicaoCadastrosMixin):
+# Animais – RF04
+
+
+class AnimalListView(ConsultaMixin, ListView):
+    template_name = 'cadastros/animal_lista.html'
+    context_object_name = 'animais'
+    paginate_by = 20
+
+    def get_queryset(self):
+        self.filtro = FiltroAnimaisForm(self.request.GET or None, ajuda='Nome do animal, nome ou CPF do tutor.')
+        animais = Animal.objects.select_related('tutor')
+        if self.filtro.is_valid():
+            dados = self.filtro.cleaned_data
+            termo = (dados['q'] or '').strip()
+            if termo:
+                por_tutor = filtrar_por_nome_ou_cpf(Tutor.objects.all(), termo)
+                animais = animais.filter(Q(nome__icontains=termo) | Q(tutor__in=por_tutor))
+            if dados['especie']:
+                animais = animais.filter(especie=dados['especie'])
+        return animais
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(filtro=self.filtro, **kwargs)
+
+
+class AnimalDetailView(ConsultaMixin, AuditarAcessoMixin, DetailView):
+    model = Animal
+    template_name = 'cadastros/animal_detalhe.html'
+    context_object_name = 'animal'
+
+    def get_queryset(self):
+        return Animal.objects.select_related('tutor')
+
+    def get_context_data(self, **kwargs):
+        from recepcao.permissoes import PERFIS_RECEPCAO
+
+        return super().get_context_data(
+            pode_recepcionar=usuario_tem_perfil(self.request.user, PERFIS_RECEPCAO),
+            proximos_agendamentos=self.object.proximos_agendamentos(),
+            atendimento_em_aberto=self.object.atendimento_em_aberto(),
+            **kwargs,
+        )
+
+
+class AnimalCreateView(EdicaoMixin, CreateView):
     model = Animal
     form_class = AnimalForm
     template_name = 'cadastros/animal_form.html'
 
-    @cached_property
-    def tutor(self):
-        return get_object_or_404(Tutor, pk=self.kwargs['tutor_pk'])
+    def dispatch(self, request, *args, **kwargs):
+        self.tutor = get_object_or_404(Tutor, pk=kwargs['tutor_pk'])
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(tutor=self.tutor, **kwargs)
 
-    def get_success_url(self):
-        return reverse('cadastros:tutor_detalhe', args=[self.tutor.pk])
-
-
-class AnimalCreateView(AnimalDoTutorMixin, CreateView):
     def form_valid(self, form):
         form.instance.tutor = self.tutor
         resposta = super().form_valid(form)
-        messages.success(self.request, f'Animal {self.object.nome} cadastrado.')
+        messages.success(self.request, f'Animal {self.object.nome} cadastrado para {self.tutor.nome}.')
         return resposta
 
+    def get_success_url(self):
+        return reverse('cadastros:animal_detalhe', args=[self.object.pk])
 
-class AnimalUpdateView(AnimalDoTutorMixin, AuditarAcessoMixin, UpdateView):
+
+class AnimalUpdateView(EdicaoMixin, AuditarAcessoMixin, UpdateView):
+    model = Animal
+    form_class = AnimalForm
+    template_name = 'cadastros/animal_form.html'
     context_object_name = 'animal'
 
     def get_queryset(self):
-        return self.tutor.animais.all()
+        return Animal.objects.select_related('tutor')
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(tutor=self.object.tutor, **kwargs)
 
     def form_valid(self, form):
         resposta = super().form_valid(form)
-        messages.success(self.request, f'Dados de {self.object.nome} atualizados.')
+        messages.success(self.request, 'Dados do animal atualizados.')
         return resposta
+
+    def get_success_url(self):
+        return reverse('cadastros:animal_detalhe', args=[self.object.pk])

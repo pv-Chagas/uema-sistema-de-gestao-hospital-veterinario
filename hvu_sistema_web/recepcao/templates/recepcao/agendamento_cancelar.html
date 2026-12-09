@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Cancelar consulta{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'recepcao:agenda' %}">← Agenda</a></p>
+  <div class="painel-login">
+    <h1>Cancelar consulta</h1>
+    <p><strong>{{ agendamento.animal.nome }}</strong> · {{ agendamento.data_hora|date:"SHORT_DATETIME_FORMAT" }} · {{ agendamento.veterinario.nome_exibicao }}</p>
+    {% if agendamento.ativo %}
+      <form method="post" class="formulario" novalidate>
+        {% csrf_token %}
+        {% include 'core/_erros_formulario.html' %}
+        {% for campo in form %}{% include 'core/_campo.html' %}{% endfor %}
+        <button type="submit" class="botao botao--perigo botao--bloco">Confirmar cancelamento</button>
+      </form>
+    {% else %}
+      <p class="vazio">Este agendamento já está {{ agendamento.get_status_display|lower }}.</p>
+    {% endif %}
+  </div>
+{% endblock %}

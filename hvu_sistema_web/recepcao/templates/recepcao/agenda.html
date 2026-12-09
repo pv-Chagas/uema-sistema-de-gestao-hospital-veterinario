@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Agenda{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Agenda · {{ data|date:"l, d/m/Y" }}</h1>
+    {% if pode_editar %}<a class="botao" href="{% url 'recepcao:agendamento_escolher' %}">Agendar consulta</a>{% endif %}
+  </div>
+
+  <form method="get" class="filtros" aria-label="Filtrar agenda">
+    {% for campo in filtro %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="filtros__acoes">
+      <button type="submit" class="botao">Ver</button>
+    </div>
+  </form>
+
+  <nav class="paginacao" aria-label="Navegar entre dias">
+    <a class="botao botao--contorno" href="{{ dia_anterior }}">← Dia anterior</a>
+    <a class="botao botao--contorno" href="{% url 'recepcao:agenda' %}">Hoje</a>
+    <a class="botao botao--contorno" href="{{ dia_seguinte }}">Dia seguinte →</a>
+  </nav>
+
+  {% if agendamentos %}
+    <table class="tabela">
+      <caption class="sr-only">Consultas do dia</caption>
+      <thead><tr><th scope="col">Horário</th><th scope="col">Animal</th><th scope="col">Tutor</th><th scope="col">Veterinário</th><th scope="col">Situação</th>{% if pode_editar %}<th scope="col"><span class="sr-only">Ações</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for ag in agendamentos %}
+          <tr{% if not ag.ativo %} class="linha-inativa"{% endif %}>
+            <td data-rotulo="Horário">{{ ag.data_hora|time:"H:i" }} <span class="texto-suave">{{ ag.get_turno_display }}</span></td>
+            <td data-rotulo="Animal"><a href="{% url 'cadastros:animal_detalhe' ag.animal_id %}">{{ ag.animal.nome }}</a></td>
+            <td data-rotulo="Tutor">{{ ag.animal.tutor.nome }}</td>
+            <td data-rotulo="Veterinário">{{ ag.veterinario.nome_exibicao }}</td>
+            <td data-rotulo="Situação">
+              <span class="selo selo--status">{{ ag.get_status_display }}</span>
+              {% if ag.observacao %}<br><span class="texto-suave">{{ ag.observacao }}</span>{% endif %}
+              {% if ag.motivo_cancelamento %}<br><span class="texto-suave">Motivo: {{ ag.motivo_cancelamento }}</span>{% endif %}
+            </td>
+            {% if pode_editar %}
+              <td data-rotulo="Ações">
+                {% if ag.ativo %}
+                  <a href="{% url 'recepcao:agendamento_remarcar' ag.pk %}">Remarcar</a> ·
+                  <a href="{% url 'recepcao:agendamento_cancelar' ag.pk %}">Cancelar</a>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vazio">Nenhuma consulta neste dia.</p>
+  {% endif %}
+{% endblock %}

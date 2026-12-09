@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{% if triagem %}Reclassificar{% else %}Triagem{% endif %} · {{ atendimento.animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% if triagem %}{% url 'triagem:fila' %}{% else %}{% url 'triagem:aguardando' %}{% endif %}">← Voltar</a></p>
+  <h1>{% if triagem %}Reclassificar{% else %}Triagem{% endif %} · {{ atendimento.animal.nome }}</h1>
+  <p class="subtitulo">
+    {{ atendimento.animal.get_especie_display }}{% if atendimento.animal.raca %} · {{ atendimento.animal.raca }}{% endif %}
+    {% if atendimento.animal.idade %} · {{ atendimento.animal.idade }}{% endif %}
+    · Tutor: {{ atendimento.animal.tutor.nome }} · Chegada {{ atendimento.data_hora_chegada|time:"H:i" }}
+  </p>
+  {% if atendimento.observacao %}<p class="aviso-lgpd">Recepção: {{ atendimento.observacao }}</p>{% endif %}
+
+  <form method="post" class="formulario formulario--largo" novalidate>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    {% include 'core/_campo.html' with campo=form.gravidade %}
+    {% include 'core/_campo.html' with campo=form.queixa_principal %}
+    <fieldset>
+      <legend>Sinais vitais</legend>
+      <div class="grade grade--4">
+        {% include 'core/_campo.html' with campo=form.peso %}
+        {% include 'core/_campo.html' with campo=form.temperatura %}
+        {% include 'core/_campo.html' with campo=form.freq_cardiaca %}
+        {% include 'core/_campo.html' with campo=form.freq_respiratoria %}
+      </div>
+    </fieldset>
+    {% include 'core/_campo.html' with campo=form.turno_encaminhado %}
+    {% include 'core/_campo.html' with campo=form.observacoes %}
+    <div class="acoes"><button type="submit" class="botao">{% if triagem %}Salvar{% else %}Concluir triagem{% endif %}</button></div>
+  </form>
+{% endblock %}

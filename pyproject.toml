@@ -10,13 +10,14 @@ extend-exclude = ["*/migrations/*", ".claude"]
 select = ["E", "F", "W", "I", "B", "UP", "DJ", "N"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "contas", "hvu_sistema_web"]
+known-first-party = ["core", "contas", "auditoria", "cadastros", "recepcao", "triagem", "hvu_sistema_web"]
 
 [tool.ruff.format]
 quote-style = "single"
 
 [tool.coverage.run]
-source_pkgs = ["core", "contas", "hvu_sistema_web"]
+# Mede todo o código do projeto (rodar de dentro de hvu_sistema_web); apps novos entram sozinhos
+source = ["."]
 omit = ["*/migrations/*", "*/tests.py", "*/tests/*", "*/asgi.py", "*/wsgi.py", "*/manage.py"]
 
 [tool.coverage.report]

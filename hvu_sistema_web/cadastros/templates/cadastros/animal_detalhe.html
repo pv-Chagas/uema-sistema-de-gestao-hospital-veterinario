@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}{{ animal.nome }}{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'cadastros:tutor_detalhe' animal.tutor_id %}">← {{ animal.tutor.nome }}</a></p>
+  <div class="cabecalho-pagina">
+    <h1>{{ animal.nome }}</h1>
+    {% if pode_editar %}<a class="botao botao--contorno" href="{% url 'cadastros:animal_editar' animal.pk %}">Editar</a>{% endif %}
+  </div>
+
+  <dl class="dados">
+    <div><dt>Espécie</dt><dd>{{ animal.get_especie_display }}</dd></div>
+    <div><dt>Raça</dt><dd>{{ animal.raca|default:"SRD" }}</dd></div>
+    <div><dt>Sexo</dt><dd>{{ animal.get_sexo_display }}</dd></div>
+    <div><dt>Castrado</dt><dd>{{ animal.castrado|yesno:"Sim,Não" }}</dd></div>
+    <div><dt>Nascimento</dt><dd>{% if animal.data_nascimento %}{{ animal.data_nascimento|date }} ({{ animal.idade }}){% else %}Não informado{% endif %}</dd></div>
+    <div><dt>Peso</dt><dd>{{ animal.peso_formatado|default:"Não informado" }}</dd></div>
+    <div><dt>Tutor</dt><dd><a href="{% url 'cadastros:tutor_detalhe' animal.tutor_id %}">{{ animal.tutor.nome }}</a> · {{ animal.tutor.telefone_formatado }}</dd></div>
+  </dl>
+
+  {% if pode_recepcionar %}
+    <div class="acoes">
+      <a class="botao" href="{% url 'recepcao:agendamento_novo' animal.pk %}">Agendar consulta</a>
+      {% if not atendimento_em_aberto %}
+        <form method="post" action="{% url 'recepcao:chegada' animal.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="botao botao--contorno">Registrar chegada</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if atendimento_em_aberto %}
+    <p class="aviso-lgpd">Atendimento em aberto desde {{ atendimento_em_aberto.data_hora_chegada|date:"SHORT_DATETIME_FORMAT" }} · <strong>{{ atendimento_em_aberto.get_status_display }}</strong></p>
+  {% endif %}
+
+  <h2>Próximas consultas</h2>
+  {% if proximos_agendamentos %}
+    <ul class="linha-tempo">
+      {% for ag in proximos_agendamentos %}
+        <li>{{ ag.data_hora|date:"SHORT_DATETIME_FORMAT" }} · {{ ag.veterinario.nome_exibicao }}{% if ag.observacao %} · {{ ag.observacao }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">Nenhuma consulta agendada.</p>
+  {% endif %}
+
+  <h2>Histórico clínico</h2>
+  <p class="vazio">Os atendimentos aparecerão aqui a partir das próximas etapas.</p>
+{% endblock %}

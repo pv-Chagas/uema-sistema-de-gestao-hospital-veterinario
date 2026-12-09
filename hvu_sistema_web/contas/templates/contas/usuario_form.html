@@ -1,6 +1,11 @@
 {% extends 'core/base.html' %}
+{% load static %}
 
 {% block titulo %}{% if usuario_exibido %}Editar usuário{% else %}Novo usuário{% endif %}{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'contas/js/usuario_form.js' %}" defer></script>
+{% endblock %}
 
 {% block conteudo %}
   <p><a href="{% if usuario_exibido %}{% url 'contas:usuario_detalhe' usuario_exibido.pk %}{% else %}{% url 'contas:usuarios' %}{% endif %}">← Voltar</a></p>
@@ -21,7 +26,7 @@
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="dados-profissionais" data-perfis-sem-dados="TUTOR">
       <legend>Dados profissionais</legend>
       <div class="grade">
         {% include 'core/_campo.html' with campo=form.matricula %}

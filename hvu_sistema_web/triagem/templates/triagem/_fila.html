@@ -1,0 +1,26 @@
+<p class="fila__resumo">
+  <strong>{{ fila|length }}</strong> na fila{% if emergencias %} · <strong class="texto-emergencia">{{ emergencias }} emergência{{ emergencias|pluralize }}</strong>{% endif %}
+  · {{ total_aguardando_triagem }} aguardando triagem
+  · <span class="texto-suave">atualizado às {{ atualizado_em|time:"H:i:s" }}</span>
+</p>
+{% if fila %}
+  <table class="tabela tabela--fila">
+    <caption class="sr-only">Fila de atendimento por gravidade e ordem de chegada</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Gravidade</th><th scope="col">Animal</th><th scope="col">Queixa principal</th><th scope="col">Chegada</th><th scope="col">Turno</th>{% if pode_triar %}<th scope="col"><span class="sr-only">Ação</span></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for at in fila %}
+        <tr class="fila__linha--{{ at.triagem.gravidade|lower }}">
+          <td data-rotulo="Posição">{{ forloop.counter }}º</td>
+          <td data-rotulo="Gravidade"><span class="gravidade gravidade--{{ at.triagem.gravidade|lower }}">{{ at.triagem.get_gravidade_display }}</span></td>
+          <td data-rotulo="Animal"><strong>{{ at.animal.nome }}</strong> <span class="texto-suave">({{ at.animal.get_especie_display }}) · {{ at.animal.tutor.nome }}</span></td>
+          <td data-rotulo="Queixa">{{ at.triagem.queixa_principal }}</td>
+          <td data-rotulo="Chegada">{{ at.data_hora_chegada|time:"H:i" }} <span class="texto-suave">({{ at.minutos_de_espera }} min)</span></td>
+          <td data-rotulo="Turno">{{ at.get_turno_display }}</td>
+          {% if pode_triar %}<td data-rotulo="Ação"><a href="{% url 'triagem:reclassificar' at.triagem.pk %}">Reclassificar</a></td>{% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="vazio">Nenhum animal na fila.</p>
+{% endif %}

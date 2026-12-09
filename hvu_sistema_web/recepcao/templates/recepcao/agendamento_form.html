@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block titulo %}{% if agendamento %}Remarcar consulta{% else %}Agendar consulta{% endif %}{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'recepcao/js/agendamento_form.js' %}" defer></script>
+{% endblock %}
+
+{% block conteudo %}
+  <p><a href="{% url 'recepcao:agenda' %}">← Agenda</a></p>
+  <h1>{% if agendamento %}Remarcar consulta{% else %}Agendar consulta{% endif %}</h1>
+  <p class="subtitulo"><strong>{{ animal.nome }}</strong> ({{ animal.get_especie_display }}) · Tutor: {{ animal.tutor.nome }}</p>
+
+  <form method="post" class="formulario formulario--largo" novalidate
+        data-url-ocupados="{% url 'recepcao:horarios_ocupados' %}"{% if agendamento %} data-ignorar="{{ agendamento.pk }}"{% endif %}>
+    {% csrf_token %}
+    {% include 'core/_erros_formulario.html' %}
+    <fieldset>
+      <legend>Consulta</legend>
+      <div class="grade">
+        {% include 'core/_campo.html' with campo=form.data %}
+        {% include 'core/_campo.html' with campo=form.veterinario %}
+        {% include 'core/_campo.html' with campo=form.horario %}
+        {% include 'core/_campo.html' with campo=form.observacao %}
+      </div>
+    </fieldset>
+    <div class="acoes"><button type="submit" class="botao">Salvar</button></div>
+  </form>
+{% endblock %}

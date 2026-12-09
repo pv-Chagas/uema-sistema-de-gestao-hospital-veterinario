@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     'contas',
     'auditoria',
     'cadastros',
+    'recepcao',
+    'triagem',
 ]
 
 MIDDLEWARE = [
@@ -139,6 +141,12 @@ LOGOUT_REDIRECT_URL = 'contas:login'
 # Bloqueio temporário após tentativas de login inválidas
 LOGIN_MAX_TENTATIVAS = 5
 LOGIN_BLOQUEIO_MINUTOS = 15
+
+# Horário de atendimento ao público (RN01) e duração da consulta (RF06)
+HVU_HORA_INICIO = '07:30'
+HVU_HORA_FIM = '17:00'
+HVU_INICIO_TARDE = '12:00'
+HVU_DURACAO_CONSULTA_MINUTOS = 30
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators

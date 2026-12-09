@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Animais{% endblock %}
+
+{% block conteudo %}
+  <div class="cabecalho-pagina">
+    <h1>Animais</h1>
+    {% if pode_editar %}<a class="botao" href="{% url 'cadastros:tutores' %}">Novo animal (escolher tutor)</a>{% endif %}
+  </div>
+
+  <form method="get" class="filtros" role="search" aria-label="Buscar animais">
+    {% for campo in filtro %}{% include 'core/_campo.html' %}{% endfor %}
+    <div class="filtros__acoes">
+      <button type="submit" class="botao">Buscar</button>
+      <a class="botao botao--contorno" href="{% url 'cadastros:animais' %}">Limpar</a>
+    </div>
+  </form>
+
+  {% if animais %}
+    <table class="tabela">
+      <caption class="sr-only">Lista de animais</caption>
+      <thead>
+        <tr><th scope="col">Nome</th><th scope="col">Espécie</th><th scope="col">Raça</th><th scope="col">Idade</th><th scope="col">Tutor</th></tr>
+      </thead>
+      <tbody>
+        {% for a in animais %}
+          <tr>
+            <td data-rotulo="Nome"><a href="{% url 'cadastros:animal_detalhe' a.pk %}">{{ a.nome }}</a></td>
+            <td data-rotulo="Espécie">{{ a.get_especie_display }}</td>
+            <td data-rotulo="Raça">{{ a.raca|default:"SRD" }}</td>
+            <td data-rotulo="Idade">{{ a.idade|default:"—" }}</td>
+            <td data-rotulo="Tutor"><a href="{% url 'cadastros:tutor_detalhe' a.tutor_id %}">{{ a.tutor.nome }}</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% include 'core/_paginacao.html' %}
+  {% else %}
+    <p class="vazio">Nenhum animal encontrado.</p>
+  {% endif %}
+{% endblock %}

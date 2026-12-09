@@ -91,18 +91,18 @@ class MenuTests(TestCase):
 
     def test_administrador_staff_ve_administracao(self):
         admin = criar_usuario(Perfil.ADMINISTRADOR, is_staff=True)
-        self.assertEqual(self.rotulos(admin), ['Início', 'Tutores e animais', 'Usuários', 'Auditoria', 'Administração'])
+        self.assertEqual(self.rotulos(admin), ['Início', 'Usuários', 'Auditoria', 'Administração'])
 
     def test_administrador_sem_staff_nao_ve_administracao(self):
         self.assertNotIn('Administração', self.rotulos(criar_usuario(Perfil.ADMINISTRADOR)))
 
     def test_outros_perfis_nao_veem_administracao(self):
-        esperado = {
-            Perfil.RECEPCAO: ['Início', 'Tutores e animais'],
+        esperados = {
+            Perfil.RECEPCAO: ['Início', 'Recepção', 'Agenda', 'Fila', 'Tutores', 'Animais'],
+            Perfil.VETERINARIO: ['Início', 'Agenda', 'Triagem', 'Fila', 'Tutores', 'Animais'],
             Perfil.TUTOR: ['Início'],
-            Perfil.VETERINARIO: ['Início', 'Tutores e animais'],
         }
-        for perfil, rotulos in esperado.items():
+        for perfil, rotulos in esperados.items():
             with self.subTest(perfil=perfil):
                 self.assertEqual(self.rotulos(criar_usuario(perfil)), rotulos)
 
@@ -124,8 +124,12 @@ class InicioTests(TestCase):
         self.assertContains(resposta, 'Olá, Bia')
         self.assertContains(resposta, 'Recepção')
         self.assertContains(resposta, 'aria-current="page"')
-        self.assertContains(resposta, 'Tutores e animais')
+        self.assertContains(resposta, 'Cadastro de tutores, com consentimento LGPD.')
         self.assertNotContains(resposta, 'Administração')
+
+    def test_perfil_sem_modulos_ve_aviso(self):
+        self.client.force_login(criar_usuario(Perfil.TUTOR))
+        self.assertContains(self.client.get(reverse('core:inicio')), 'Nenhum módulo disponível')
 
     def test_administrador_ve_atalho_de_administracao(self):
         self.client.force_login(criar_usuario(Perfil.ADMINISTRADOR, is_staff=True))

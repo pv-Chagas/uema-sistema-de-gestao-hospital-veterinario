@@ -6,6 +6,7 @@
   <title>{% block titulo %}Início{% endblock %} · HVU/UEMA</title>
   <link rel="stylesheet" href="{% static 'core/css/estilo.css' %}">
   <script src="{% static 'core/js/menu.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
 </head>
 <body>
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>

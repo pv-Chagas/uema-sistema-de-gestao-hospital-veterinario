@@ -1,15 +1,15 @@
 {% extends 'core/base.html' %}
 
-{% block titulo %}Tutores e animais{% endblock %}
+{% block titulo %}Tutores{% endblock %}
 
 {% block conteudo %}
   <div class="cabecalho-pagina">
-    <h1>Tutores e animais</h1>
+    <h1>Tutores</h1>
     {% if pode_editar %}<a class="botao" href="{% url 'cadastros:tutor_novo' %}">Novo tutor</a>{% endif %}
   </div>
 
   <form method="get" class="filtros" role="search" aria-label="Buscar tutores">
-    {% for campo in filtro %}{% include 'core/_campo.html' %}{% endfor %}
+    {% for campo in busca %}{% include 'core/_campo.html' %}{% endfor %}
     <div class="filtros__acoes">
       <button type="submit" class="botao">Buscar</button>
       <a class="botao botao--contorno" href="{% url 'cadastros:tutores' %}">Limpar</a>
@@ -26,8 +26,8 @@
         {% for t in tutores %}
           <tr>
             <td data-rotulo="Nome"><a href="{% url 'cadastros:tutor_detalhe' t.pk %}">{{ t.nome }}</a></td>
-            <td data-rotulo="CPF">{{ t.cpf_formatado }}</td>
-            <td data-rotulo="Telefone">{{ t.telefone }}</td>
+            <td data-rotulo="CPF">{{ t.cpf_mascarado }}</td>
+            <td data-rotulo="Telefone">{{ t.telefone_formatado }}</td>
             <td data-rotulo="Animais">{{ t.total_animais }}</td>
           </tr>
         {% endfor %}
@@ -35,6 +35,6 @@
     </table>
     {% include 'core/_paginacao.html' %}
   {% else %}
-    <p class="vazio">Nenhum tutor encontrado.</p>
+    <p class="vazio">Nenhum tutor encontrado.{% if pode_editar and busca.q.value %} <a href="{% url 'cadastros:tutor_novo' %}">Cadastrar novo tutor</a>{% endif %}</p>
   {% endif %}
 {% endblock %}
