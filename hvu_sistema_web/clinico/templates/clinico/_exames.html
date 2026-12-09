@@ -10,7 +10,7 @@
           <td data-rotulo="Resultado">
             {% if exame.pendente %}<span class="selo selo--status">Pendente</span>{% else %}
               {{ exame.resultado|linebreaksbr|default:"" }}
-              {% if exame.arquivo %}<br><a href="{% url 'clinico:exame_arquivo' exame.pk %}">{% if exame.anexo_e_imagem %}Ver imagem{% else %}Baixar PDF{% endif %}</a>{% endif %}
+              {% if exame.arquivo %}<br>{% if ocultar_tutor %}<span class="texto-suave">Anexo disponível só para a equipe assistencial.</span>{% else %}<a href="{% url 'clinico:exame_arquivo' exame.pk %}">{% if exame.anexo_e_imagem %}Ver imagem{% else %}Baixar PDF{% endif %}</a>{% endif %}{% endif %}
               <br><span class="texto-suave">{{ exame.data_resultado|date:"SHORT_DATETIME_FORMAT" }} · {{ exame.resultado_por.nome_exibicao }}</span>
             {% endif %}
           </td>

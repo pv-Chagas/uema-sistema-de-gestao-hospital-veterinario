@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from django.urls import reverse
 
 from cadastros.permissoes import PERFIS_CONSULTA as PERFIS_CADASTROS
-from clinico.permissoes import PERFIS_CLINICOS, PERFIS_EXAMES
+from clinico.permissoes import PERFIS_CLINICOS, PERFIS_EXAMES, PERFIS_HISTORICO
 from contas.models import Perfil
 from internacao.permissoes import PERFIS_PLANTAO
 from recepcao.permissoes import PERFIS_AGENDA, PERFIS_RECEPCAO
@@ -81,6 +81,12 @@ ITENS_MENU = (
         'vacinacao:doses',
         perfis=PERFIS_DOSES,
         descricao='Doses vencidas ou a vencer nos próximos 7 dias.',
+    ),
+    ItemMenu(
+        'Histórico clínico',
+        'clinico:historico',
+        perfis=PERFIS_HISTORICO,
+        descricao='Linha do tempo de cada animal: consultas, exames, internações e vacinas.',
     ),
     ItemMenu(
         'Tutores',

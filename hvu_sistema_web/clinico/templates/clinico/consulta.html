@@ -3,12 +3,13 @@
 {% block titulo %}Consulta · {{ consulta.animal.nome }}{% endblock %}
 
 {% block conteudo %}
-  <p><a href="{% url 'clinico:consultorio' %}">← Consultório</a> · <a href="{% url 'clinico:prontuario' consulta.animal.pk %}">Prontuário completo</a></p>
+  <p>{% if not ocultar_tutor %}<a href="{% url 'clinico:consultorio' %}">← Consultório</a> · {% endif %}<a href="{% url 'clinico:prontuario' consulta.animal.pk %}">Histórico clínico</a></p>
   <div class="cabecalho-pagina">
     <h1>Consulta · {{ consulta.animal.nome }}</h1>
     {% if consulta.finalizada %}<span class="selo">Finalizada em {{ consulta.finalizada_em|date:"SHORT_DATETIME_FORMAT" }}</span>{% else %}<span class="selo selo--status">Em andamento</span>{% endif %}
   </div>
   {% include 'clinico/_cabecalho_animal.html' with animal=consulta.animal %}
+  {% if consulta.internacao %}<p class="aviso-lgpd">Encaminhado à internação: {% if ocultar_tutor %}leito {{ consulta.internacao.leito }}{% else %}<a href="{% url 'internacao:detalhe' consulta.internacao.pk %}">leito {{ consulta.internacao.leito }}</a>{% endif %}.</p>{% endif %}
   <p class="texto-suave">Veterinário: {{ consulta.veterinario.nome_exibicao }} · início {{ consulta.data_hora|date:"SHORT_DATETIME_FORMAT" }}</p>
 
   {% if triagem %}
@@ -35,6 +36,7 @@
           <button type="submit" name="finalizar" class="botao">Salvar e finalizar consulta</button>
         </div>
       </form>
+      <p><a class="botao botao--perigo" href="{% url 'internacao:internar' consulta.pk %}">Internar animal</a> <span class="texto-suave">Salve o prontuário antes de internar.</span></p>
     {% else %}
       <dl class="dados">
         <dt>Anamnese</dt><dd>{{ consulta.anamnese|linebreaksbr|default:"—" }}</dd>

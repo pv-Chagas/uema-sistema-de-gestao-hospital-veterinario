@@ -1,33 +1,42 @@
 {% extends 'core/base.html' %}
 
-{% block titulo %}Prontuário · {{ animal.nome }}{% endblock %}
+{% block titulo %}Histórico clínico · {{ animal.nome }}{% endblock %}
 
 {% block conteudo %}
-  <p><a href="{% url 'cadastros:animal_detalhe' animal.pk %}">← Ficha do animal</a></p>
-  <h1>Prontuário · {{ animal.nome }}</h1>
+  <p>{% if ocultar_tutor %}<a href="{% url 'clinico:historico' %}">← Histórico clínico</a>{% else %}<a href="{% url 'cadastros:animal_detalhe' animal.pk %}">← Ficha do animal</a>{% endif %}</p>
+  <h1>Histórico clínico · {{ animal.nome }}</h1>
   {% include 'clinico/_cabecalho_animal.html' %}
+  {% if ocultar_tutor %}<p class="aviso-lgpd">Acesso para ensino: somente leitura, sem dados do tutor.</p>{% endif %}
 
-  {% if atendimentos %}
-    <ol class="linha-tempo">
-      {% for at in atendimentos %}
-        <li>
-          <h2>{{ at.data_hora_chegada|date:"SHORT_DATETIME_FORMAT" }} · <span class="selo selo--status">{{ at.get_status_display }}</span></h2>
-          {% if at.triagem %}
-            <p><strong>Triagem:</strong> <span class="gravidade gravidade--{{ at.triagem.gravidade|lower }}">{{ at.triagem.get_gravidade_display }}</span> · {{ at.triagem.queixa_principal }}</p>
-          {% endif %}
-          {% if at.consulta %}
-            {% with consulta=at.consulta %}
-              <p><strong>Consulta</strong> com {{ consulta.veterinario.nome_exibicao }} · <a href="{% url 'clinico:consulta' consulta.pk %}">abrir</a></p>
-              {% if consulta.diagnostico %}<p><strong>Diagnóstico:</strong> {{ consulta.diagnostico|linebreaksbr }}</p>{% endif %}
-              {% if consulta.conduta %}<p><strong>Conduta:</strong> {{ consulta.conduta|linebreaksbr }}</p>{% endif %}
-              {% if consulta.exames.all %}<p><strong>Exames:</strong> {% for exame in consulta.exames.all %}{{ exame.tipo }}{% if exame.pendente %} (pendente){% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
-              {% if consulta.procedimentos.all %}<p><strong>Procedimentos:</strong> {% for proc in consulta.procedimentos.all %}{{ proc.nome }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
-            {% endwith %}
+  <form method="get" class="filtros filtros--linha" aria-label="Filtrar o histórico por tipo de registro">
+    <fieldset class="campo campo--opcoes">
+      <legend>Mostrar</legend>
+      <div class="opcoes">
+        {% for valor, rotulo in grupos.items %}
+          <label class="opcao"><input type="checkbox" name="tipo" value="{{ valor }}"{% if valor in grupos_marcados %} checked{% endif %}> <span>{{ rotulo }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="filtros__acoes"><button type="submit" class="botao">Filtrar</button>{% if grupos_marcados %} <a href="?">Ver tudo</a>{% endif %}</div>
+  </form>
+
+  {% if eventos %}
+    <ol class="linha-tempo linha-tempo--historico">
+      {% for evento in eventos %}
+        <li class="evento evento--{{ evento.tipo }}">
+          <h2>
+            <span class="selo">{{ evento.rotulo }}</span>
+            {% if evento.so_data %}{{ evento.momento|date }}{% else %}{{ evento.momento|date:"SHORT_DATETIME_FORMAT" }}{% endif %}
+            · {% if evento.destaque %}<span class="gravidade {{ evento.destaque }}">{{ evento.titulo }}</span>{% else %}{{ evento.titulo }}{% endif %}
+          </h2>
+          {% for linha in evento.linhas %}<p>{{ linha|linebreaksbr }}</p>{% endfor %}
+          {% if evento.autor or evento.url %}
+            <p class="texto-suave">{{ evento.autor }}{% if evento.url %}{% if evento.autor %} · {% endif %}<a href="{{ evento.url }}">abrir</a>{% endif %}</p>
           {% endif %}
         </li>
       {% endfor %}
     </ol>
   {% else %}
-    <p class="vazio">Nenhum atendimento registrado.</p>
+    <p class="vazio">Nenhum registro{% if grupos_marcados %} para os filtros escolhidos{% endif %}.</p>
   {% endif %}
 {% endblock %}

@@ -18,5 +18,6 @@ urlpatterns = [
     path('exames/pendentes/', views.ExamesPendentesView.as_view(), name='exames_pendentes'),
     path('exames/<int:pk>/resultado/', views.ExameResultadoView.as_view(), name='exame_resultado'),
     path('exames/<int:pk>/arquivo/', views.ExameArquivoView.as_view(), name='exame_arquivo'),
+    path('historico/', views.HistoricoBuscaView.as_view(), name='historico'),
     path('animal/<int:pk>/prontuario/', views.ProntuarioAnimalView.as_view(), name='prontuario'),
 ]

@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+
+{% block titulo %}Histórico clínico{% endblock %}
+
+{% block conteudo %}
+  <h1>Histórico clínico</h1>
+  <form method="get" class="filtros filtros--linha" role="search">
+    <div class="campo">
+      <label for="id_q">Nome do animal</label>
+      <input type="search" name="q" id="id_q" value="{{ termo }}" autofocus>
+    </div>
+    <div class="filtros__acoes"><button type="submit" class="botao">Buscar</button></div>
+  </form>
+  {% if animais %}
+    <table class="tabela">
+      <caption class="sr-only">Animais</caption>
+      <thead><tr><th scope="col">Animal</th><th scope="col">Espécie</th><th scope="col">Raça</th>{% if not ocultar_tutor %}<th scope="col">Tutor</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for animal in animais %}
+          <tr>
+            <td data-rotulo="Animal"><a href="{% url 'clinico:prontuario' animal.pk %}">{{ animal.nome }}</a></td>
+            <td data-rotulo="Espécie">{{ animal.get_especie_display }}</td>
+            <td data-rotulo="Raça">{{ animal.raca|default:"SRD" }}</td>
+            {% if not ocultar_tutor %}<td data-rotulo="Tutor">{{ animal.tutor.nome }}</td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% include 'core/_paginacao.html' %}
+  {% else %}
+    <p class="vazio">Nenhum animal encontrado.</p>
+  {% endif %}
+{% endblock %}

@@ -20,7 +20,7 @@
   </dl>
 
   {% if pode_ver_prontuario %}
-    <p><a class="botao botao--contorno" href="{% url 'clinico:prontuario' animal.pk %}">Ver prontuário</a></p>
+    <p><a class="botao botao--contorno" href="{% url 'clinico:prontuario' animal.pk %}">Ver histórico clínico</a></p>
   {% endif %}
 
   {% if pode_recepcionar %}
@@ -50,6 +50,44 @@
     <p class="vazio">Nenhuma consulta agendada.</p>
   {% endif %}
 
-  <h2>Histórico clínico</h2>
-  <p class="vazio">Os atendimentos aparecerão aqui a partir das próximas etapas.</p>
+  <section id="vacinas" aria-labelledby="titulo-vacinas">
+    <div class="cabecalho-pagina">
+      <h2 id="titulo-vacinas">Vacinas</h2>
+      {% if pode_vacinar %}<a class="botao botao--contorno" href="{% url 'vacinacao:vacina_nova' animal.pk %}">Registrar vacina</a>{% endif %}
+    </div>
+    {% if vacinacoes %}
+      <table class="tabela">
+        <caption class="sr-only">Vacinas aplicadas, das mais recentes às mais antigas</caption>
+        <thead><tr><th scope="col">Aplicação</th><th scope="col">Vacina</th><th scope="col">Lote</th><th scope="col">Próxima dose</th></tr></thead>
+        <tbody>
+          {% for v in vacinacoes %}
+            <tr>
+              <td data-rotulo="Aplicação">{{ v.data_aplicacao|date }}</td>
+              <td data-rotulo="Vacina">{{ v.vacina }}{% if v.fabricante %} <span class="texto-suave">({{ v.fabricante }})</span>{% endif %}</td>
+              <td data-rotulo="Lote">{{ v.lote }}</td>
+              <td data-rotulo="Próxima dose">{{ v.proxima_dose|date|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="vazio">Nenhuma vacina registrada.</p>
+    {% endif %}
+  </section>
+
+  <section id="testes" aria-labelledby="titulo-testes">
+    <div class="cabecalho-pagina">
+      <h2 id="titulo-testes">Testes rápidos</h2>
+      {% if pode_vacinar %}<a class="botao botao--contorno" href="{% url 'vacinacao:teste_novo' animal.pk %}">Registrar teste rápido</a>{% endif %}
+    </div>
+    {% if testes_rapidos %}
+      <ul class="linha-tempo">
+        {% for t in testes_rapidos %}
+          <li>{{ t.data_hora|date:"SHORT_DATETIME_FORMAT" }} · {{ t.tipo }} · <strong>{{ t.get_resultado_display }}</strong>{% if t.observacao %} · {{ t.observacao }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">Nenhum teste rápido registrado.</p>
+    {% endif %}
+  </section>
 {% endblock %}

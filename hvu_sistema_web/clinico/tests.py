@@ -278,12 +278,157 @@ class ProntuarioTests(BaseClinico):
         ficha = self.client.get(reverse('cadastros:animal_detalhe', args=[animal.pk]))
         self.assertContains(ficha, reverse('clinico:prontuario', args=[animal.pk]))
         resposta = self.client.get(reverse('clinico:prontuario', args=[animal.pk]))
-        for texto in ('Emergência', 'Fratura', 'Imobilização', 'Raio-X (pendente)', 'Tala', 'Finalizado'):
+        for texto in (
+            'Emergência',
+            'Diagnóstico: Fratura',
+            'Conduta: Imobilização',
+            'Raio-X (imagem)',
+            'Resultado pendente',
+            'Tala',
+            'Consulta finalizada',
+        ):
             self.assertContains(resposta, texto)
         self.assertTrue(RegistroAuditoria.objects.filter(acao=Acao.ACESSO, entidade='cadastros.Animal').exists())
 
     def test_recepcao_nao_ve_prontuario(self):
         animal = self.na_fila('Rex').animal
         self.client.force_login(criar_usuario(Perfil.RECEPCAO))
-        self.assertNotContains(self.client.get(reverse('cadastros:animal_detalhe', args=[animal.pk])), 'Ver prontuário')
+        self.assertNotContains(
+            self.client.get(reverse('cadastros:animal_detalhe', args=[animal.pk])), 'Ver histórico clínico'
+        )
         self.assertEqual(self.client.get(reverse('clinico:prontuario', args=[animal.pk])).status_code, 403)
+
+
+class HistoricoTests(BaseClinico):
+    """UC11 · RF16 · RNF03 – linha do tempo completa e acesso de ensino somente leitura."""
+
+    def montar_historico(self):
+        from datetime import date
+
+        from internacao.models import EvolucaoInternacao, Internacao
+        from internacao.servicos import dar_alta, internar, registrar_evolucao
+        from vacinacao.models import ResultadoTeste, TesteRapido, Vacinacao
+
+        atendimento = self.na_fila('Rex', Gravidade.URGENTE, minutos_atras=30)
+        consulta = iniciar_consulta(atendimento, self.vet)
+        consulta.diagnostico = 'Gastroenterite'
+        consulta.save()
+        Exame.objects.create(
+            consulta=consulta,
+            categoria=CategoriaExame.LABORATORIAL,
+            tipo='Hemograma',
+            arquivo='exames/x.pdf',
+            data_solicitacao=AGORA + timedelta(minutes=5),
+            data_resultado=AGORA + timedelta(minutes=50),
+            resultado_por=self.tecnico,
+        )
+        Procedimento.objects.create(
+            consulta=consulta,
+            tipo=TipoProcedimento.CLINICO,
+            nome='Fluidoterapia',
+            realizado_por=self.vet,
+            data_hora=AGORA + timedelta(minutes=6),
+        )
+        mais_tarde = AGORA + timedelta(hours=2)
+        with mock.patch('django.utils.timezone.now', return_value=mais_tarde):
+            internacao = internar(Internacao(leito='C-01', motivo='Desidratação'), consulta, self.vet)
+        with mock.patch('django.utils.timezone.now', return_value=AGORA + timedelta(days=1)):
+            registrar_evolucao(EvolucaoInternacao(descricao='Comendo bem', temperatura=38.5), internacao, self.tecnico)
+        with mock.patch('django.utils.timezone.now', return_value=AGORA + timedelta(days=2)):
+            dar_alta(internacao, 'Recuperado', self.vet)
+        Vacinacao.objects.create(
+            animal=atendimento.animal,
+            vacina='V10',
+            lote='L9',
+            data_aplicacao=date(2026, 11, 20),
+            proxima_dose=date(2027, 11, 20),
+            profissional=self.tecnico,
+        )
+        TesteRapido.objects.create(
+            animal=atendimento.animal,
+            tipo='Parvovirose',
+            resultado=ResultadoTeste.POSITIVO,
+            data_hora=AGORA + timedelta(minutes=10),
+            profissional=self.tecnico,
+        )
+        return atendimento.animal
+
+    def test_linha_do_tempo_completa_e_ordenada(self):
+        from .historico import linha_do_tempo
+
+        animal = self.montar_historico()
+        with self.assertNumQueries(9):  # uma consulta por tipo de registro, independente do volume (RNF03)
+            eventos = linha_do_tempo(animal)
+        self.assertEqual(
+            [e.tipo for e in eventos],
+            [
+                'alta',
+                'evolucao',
+                'internacao',
+                'teste',
+                'procedimento',
+                'exame',
+                'consulta',
+                'triagem',
+                'chegada',
+                'vacina',
+            ],
+        )
+        momentos = [e.momento for e in eventos]
+        self.assertEqual(momentos, sorted(momentos, reverse=True))
+        evolucao = eventos[1]
+        self.assertEqual(evolucao.linhas, ['Comendo bem', '38,5 °C'])
+        self.assertEqual(eventos[0].titulo, 'Alta após 3 dia(s)')
+
+    def test_tela_e_filtros(self):
+        animal = self.montar_historico()
+        url = reverse('clinico:prontuario', args=[animal.pk])
+        resposta = self.client.get(url)
+        for texto in (
+            'Diagnóstico: Gastroenterite',
+            'Hemograma (laboratorial)',
+            'Fluidoterapia',
+            'Comendo bem',
+            'V10',
+            'Próxima dose: 20/11/2027',
+            'Parvovirose: positivo',
+            'Tutor: Tutor Rex',
+        ):
+            self.assertContains(resposta, texto)
+        filtrado = self.client.get(url, {'tipo': ['vacinas', 'invalido']})
+        self.assertEqual({e.tipo for e in filtrado.context['eventos']}, {'vacina', 'teste'})
+        self.assertEqual(filtrado.context['grupos_marcados'], ['vacinas'])
+
+    def test_professor_e_estudante_somente_leitura_sem_tutor(self):
+        animal = self.montar_historico()
+        consulta = Consulta.objects.get()
+        for perfil in (Perfil.PROFESSOR, Perfil.ESTUDANTE):
+            with self.subTest(perfil=perfil):
+                self.client.force_login(criar_usuario(perfil))
+                busca = self.client.get(reverse('clinico:historico'), {'q': 're'})
+                self.assertEqual([a.nome for a in busca.context['animais']], ['Rex'])
+                self.assertNotContains(busca, 'Tutor Rex')
+
+                historico = self.client.get(reverse('clinico:prontuario', args=[animal.pk]))
+                self.assertContains(historico, 'Gastroenterite')
+                self.assertNotContains(historico, 'Tutor Rex')
+                self.assertNotContains(historico, reverse('clinico:exame_arquivo', args=[1]))
+                self.assertContains(historico, reverse('clinico:consulta', args=[consulta.pk]))
+
+                ficha = self.client.get(reverse('clinico:consulta', args=[consulta.pk]))
+                self.assertNotContains(ficha, 'Tutor Rex')
+                self.assertNotContains(ficha, 'Salvar')
+                self.assertContains(ficha, 'Anexo disponível só para a equipe assistencial.')
+                self.assertEqual(self.client.post(reverse('clinico:consulta', args=[consulta.pk])).status_code, 403)
+                exame = Exame.objects.get()
+                self.assertEqual(self.client.get(reverse('clinico:exame_arquivo', args=[exame.pk])).status_code, 403)
+                self.assertEqual(self.client.get(reverse('clinico:exame_resultado', args=[exame.pk])).status_code, 403)
+                self.assertEqual(
+                    self.client.get(reverse('cadastros:animal_detalhe', args=[animal.pk])).status_code, 403
+                )
+
+    def test_busca_pela_equipe_mostra_tutor(self):
+        self.montar_historico()
+        busca = self.client.get(reverse('clinico:historico'))
+        self.assertContains(busca, 'Tutor Rex')
+        self.assertContains(self.client.get(reverse('clinico:historico'), {'q': 'zzz'}), 'Nenhum animal encontrado.')

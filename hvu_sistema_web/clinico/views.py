@@ -13,8 +13,9 @@ from recepcao.models import Atendimento
 from triagem.servicos import fila
 
 from .forms import ConsultaForm, ExameResultadoForm, ExameSolicitacaoForm, ProcedimentoForm
+from .historico import TipoEvento, linha_do_tempo
 from .models import Consulta, Exame
-from .permissoes import PERFIS_CLINICOS, PERFIS_EXAMES, PERFIS_PRONTUARIO
+from .permissoes import PERFIS_CLINICOS, PERFIS_ENSINO, PERFIS_EXAMES, PERFIS_HISTORICO, PERFIS_PRONTUARIO
 from .servicos import RegraClinicaError, chamar_proximo, finalizar_consulta, iniciar_consulta, registrar_resultado
 
 
@@ -64,6 +65,13 @@ class AtenderView(ClinicoMixin, View):
         return redirect('clinico:consulta', consulta.pk)
 
 
+class OcultarTutorMixin:
+    """Professor e estudante veem o caso clínico sem os dados do tutor (LGPD · RNF09)."""
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(ocultar_tutor=usuario_tem_perfil(self.request.user, PERFIS_ENSINO), **kwargs)
+
+
 class ConsultaMixin:
     """Carrega a consulta e decide se o usuário pode alterá-la."""
 
@@ -76,10 +84,10 @@ class ConsultaMixin:
         return consulta
 
 
-class ConsultaView(PerfilRequeridoMixin, ConsultaMixin, AuditarAcessoMixin, UpdateView):
+class ConsultaView(PerfilRequeridoMixin, ConsultaMixin, OcultarTutorMixin, AuditarAcessoMixin, UpdateView):
     """Prontuário da consulta (RF10): editável pelo responsável enquanto aberta; leitura para a equipe."""
 
-    perfis_permitidos = PERFIS_PRONTUARIO
+    perfis_permitidos = PERFIS_HISTORICO
     form_class = ConsultaForm
     template_name = 'clinico/consulta.html'
     context_object_name = 'consulta'
@@ -200,7 +208,10 @@ class ExameResultadoView(PerfilRequeridoMixin, UpdateView):
 
 
 class ExameArquivoView(PerfilRequeridoMixin, View):
-    """Entrega o anexo só para quem pode ver o prontuário, registrando o acesso (LGPD · RNF02)."""
+    """Entrega o anexo só para quem pode ver o prontuário, registrando o acesso (LGPD · RNF02).
+
+    Professor e estudante não baixam anexos: laudos costumam trazer nome e contato do tutor.
+    """
 
     perfis_permitidos = PERFIS_PRONTUARIO
 
@@ -217,10 +228,31 @@ class ExameArquivoView(PerfilRequeridoMixin, View):
         return FileResponse(arquivo, filename=nome, as_attachment=not exame.anexo_e_imagem)
 
 
-class ProntuarioAnimalView(PerfilRequeridoMixin, AuditarAcessoMixin, DetailView):
-    """Histórico clínico do animal: atendimentos, triagens, consultas, exames e procedimentos."""
+class HistoricoBuscaView(PerfilRequeridoMixin, ListView):
+    """Busca de animais para consultar o histórico clínico (UC11)."""
 
-    perfis_permitidos = PERFIS_PRONTUARIO
+    perfis_permitidos = PERFIS_HISTORICO
+    template_name = 'clinico/historico_busca.html'
+    context_object_name = 'animais'
+    paginate_by = 20
+
+    def get_queryset(self):
+        self.termo = self.request.GET.get('q', '').strip()
+        animais = Animal.objects.select_related('tutor').order_by('nome')
+        if self.termo:
+            animais = animais.filter(nome__icontains=self.termo)
+        return animais
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            termo=self.termo, ocultar_tutor=usuario_tem_perfil(self.request.user, PERFIS_ENSINO), **kwargs
+        )
+
+
+class ProntuarioAnimalView(PerfilRequeridoMixin, OcultarTutorMixin, AuditarAcessoMixin, DetailView):
+    """Histórico clínico do animal em ordem cronológica (UC11 · RF16), somente leitura."""
+
+    perfis_permitidos = PERFIS_HISTORICO
     model = Animal
     template_name = 'clinico/prontuario.html'
     context_object_name = 'animal'
@@ -229,9 +261,16 @@ class ProntuarioAnimalView(PerfilRequeridoMixin, AuditarAcessoMixin, DetailView)
         return Animal.objects.select_related('tutor')
 
     def get_context_data(self, **kwargs):
-        atendimentos = (
-            self.object.atendimentos.select_related('triagem', 'consulta__veterinario')
-            .prefetch_related('consulta__exames', 'consulta__procedimentos')
-            .order_by('-data_hora_chegada')
+        grupos = [g for g in self.request.GET.getlist('tipo') if g in TipoEvento.GRUPOS]
+        eventos = linha_do_tempo(self.object, grupos)
+        if usuario_tem_perfil(self.request.user, PERFIS_ENSINO):
+            # ensino só abre a consulta (somente leitura); anexos e fichas de internação ficam com a equipe
+            for evento in eventos:
+                if evento.tipo != TipoEvento.CONSULTA:
+                    evento.url = ''
+        return super().get_context_data(
+            eventos=eventos,
+            grupos=TipoEvento.ROTULOS_GRUPOS,
+            grupos_marcados=grupos,
+            **kwargs,
         )
-        return super().get_context_data(atendimentos=atendimentos, **kwargs)
